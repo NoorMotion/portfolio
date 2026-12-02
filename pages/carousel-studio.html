@@ -200,7 +200,7 @@
   }
   .preset-select:hover { border-color: var(--track-bg); }
   .preset-select.sm { height: 28px; border-radius: 6px; padding: 0 4px; }
-  #presetSelect, #txPresetSelect { max-width: 240px; }
+  #presetSelect { max-width: 240px; }
 
   /* WORKSPACE */
   .workspace {
@@ -399,7 +399,7 @@
   }
 
   /* With the keyframe timeline open its ruler is the scrubber, so the progress bar steps aside */
-  body:not(.mode-text):has(#kfPanel:not(.collapsed)) .scrub-track { display: none; }
+  body:has(#kfPanel:not(.collapsed)) .scrub-track { display: none; }
 
   .time-readout {
     margin-left: auto;
@@ -812,23 +812,6 @@
   /* STUDIO CARDS */
   .studio-card { overflow: hidden; }
 
-  /* ================= STUDIO MODES (carousel / text) ================= */
-  body.mode-text .carousel-only { display: none !important; }
-  body:not(.mode-text) .text-only { display: none !important; }
-  .mode-switch { display: inline-flex; height: 32px; background: var(--control-bg); border: 1px solid var(--control-border); border-radius: 8px; padding: 2px; gap: 2px; }
-  .mode-switch button { background: transparent; border: 1px solid transparent; color: var(--text-secondary); font-size: 12px; font-weight: 500; padding: 0 12px; border-radius: 6px; cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
-  .mode-switch button:hover { color: var(--text-primary); }
-  .mode-switch button.active { background: var(--panel-bg); border-color: var(--control-border); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
-  #textMount { position: absolute; left: 0; top: 0; }
-  .tx-textarea { width: 100%; background: var(--sunken); border: 1px solid var(--control-border); color: var(--text-primary); border-radius: 8px; padding: 8px; font: 13px/1.5 var(--font-mono); resize: vertical; }
-  .tx-textarea:focus { outline: none; border-color: var(--accent); }
-  .tx-card { border: 1px solid var(--control-border); border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; background: var(--panel-bg); }
-  .tx-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; font-size: 12px; font-weight: 500; color: var(--text-primary); margin-bottom: 8px; cursor: default; }
-  details.tx-card > summary { list-style: none; cursor: pointer; }
-  .tx-ease-nums input { -moz-appearance: textfield; appearance: textfield; }
-  .tx-ease-nums input::-webkit-inner-spin-button, .tx-ease-nums input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-  details.tx-card > summary::-webkit-details-marker { display: none; }
-  details.tx-card:not([open]) > summary { margin-bottom: 0; }
   .studio-card-media {
     position: absolute; inset: 0; width: 100%; height: 100%;
     pointer-events: none; display: block;
@@ -1099,12 +1082,7 @@
     </a>
 
     <div class="header-actions">
-      <div class="mode-switch" id="modeSwitch" title="Switch between the carousel and the kinetic text studio">
-        <button data-mode="carousel" class="active">Carousel</button>
-        <button data-mode="text">Text</button>
-      </div>
       <label class="field-label" for="presetSelect">Preset</label>
-      <select id="txPresetSelect" class="preset-select text-only"></select>
       <select id="presetSelect" class="preset-select carousel-only">
         <optgroup label="Classic Orbit">
           <option value="infinite-loop">Smooth 3D Infinite Loop (8 Cards)</option>
@@ -1189,8 +1167,6 @@
           <svg class="guide-overlay carousel-only" id="guideOverlay" viewBox="0 0 1920 1080"></svg>
           <!-- Dynamic cards inserted here by JS -->
           <div id="motionMount" class="carousel-only" style="width: 100%; height: 100%; position: relative;"></div>
-          <!-- Kinetic text (text mode) -->
-          <div id="textMount" class="text-only"></div>
         </div>
       </div>
 
@@ -1303,18 +1279,6 @@
         <button class="tab-btn" data-tab="tab-timing">Speed & time</button>
         <button class="tab-btn" data-tab="tab-stage">Canvas</button>
       </div>
-      <div class="tab-bar text-only">
-        <button class="tab-btn" data-tab="txTabText">Text</button>
-        <button class="tab-btn" data-tab="txTabAnim">Animate</button>
-        <button class="tab-btn" data-tab="txTabStyle">Style</button>
-        <button class="tab-btn" data-tab="txTabShapes">Shapes</button>
-        <button class="tab-btn" data-tab="tab-stage">Canvas</button>
-      </div>
-      <!-- TEXT MODE TABS (built by txRefreshUi from TX_UI) -->
-      <div class="tab-content text-only" id="txTabText"></div>
-      <div class="tab-content text-only" id="txTabAnim"></div>
-      <div class="tab-content text-only" id="txTabStyle"></div>
-      <div class="tab-content text-only" id="txTabShapes"></div>
 
       <!-- TAB 1: CARDS & COLORS -->
       <div class="tab-content active carousel-only" id="tab-cards">
@@ -1487,10 +1451,18 @@
           </div>
 
           <div class="form-row" data-layouts="orbit">
-            <span class="form-label">Depth scale</span>
+            <span class="form-label">Depth scale (%)</span>
             <div class="slider-group">
-              <input type="range" id="depthScale" min="0" max="0.7" step="0.05" value="0.30">
-              <input type="number" id="depthScaleNum" class="num-input" step="0.05" value="0.30">
+              <input type="range" id="depthScale" min="0" max="100" step="1" value="55">
+              <input type="number" id="depthScaleNum" class="num-input" step="1" value="55">
+            </div>
+          </div>
+
+          <div class="form-row" data-layouts="orbit">
+            <span class="form-label">Depth scale rotate</span>
+            <div class="slider-group">
+              <input type="range" id="depthScaleRotate" min="-180" max="180" step="1" value="0">
+              <input type="number" id="depthScaleRotateNum" class="num-input" step="1" value="0">
             </div>
           </div>
 
@@ -1806,10 +1778,14 @@
             <span class="form-label">Media in exported HTML</span>
             <select id="exportMediaMode" class="preset-select" style="flex: 1.3;">
               <option value="embed" selected>Embed (single self-contained file)</option>
-              <option value="files">Link by filename (keep files beside HTML)</option>
+              <option value="files">Link by filename (zip with media)</option>
             </select>
           </div>
-          <p class="hint carousel-only">Embedding videos makes large files. For video-heavy carousels, use "Link by filename" and put the media files in the same folder as the exported HTML.</p>
+          <div class="form-row carousel-only" id="rowAeMediaFolder">
+            <span class="form-label" title="Browsers hide full OS paths for security; paste your media folder once so AE imports without asking.">AE media folder</span>
+            <input type="text" id="aeMediaFolder" class="num-input" style="flex: 1.3; text-align: left;" placeholder="Optional: C:\path\to\media">
+          </div>
+          <p class="hint carousel-only"><b>Embed</b> creates a single HTML/JSX file (set AE media folder if your browser hides local paths). <b>Link by filename</b> packs the HTML/JSX and all media into a <code>.zip</code>.</p>
           <div class="form-row">
             <span class="form-label">After Effects frame rate</span>
             <select id="aeFps" class="preset-select" style="flex: 1.3;">
@@ -1923,7 +1899,8 @@ const SCENE_DEFAULTS = {
   cardTwistY: 0,
   cardTwistZ: 0,
   camBlur: 0,  // camera depth-of-field blur at the far end, in card pixels
-  camFocus: 0  // depth that stays sharp: 0 = front cards, 1 = back cards
+  camFocus: 0, // depth that stays sharp: 0 = front cards, 1 = back cards
+  depthScaleRotate: 0 // angle (deg) rotating which side of the orbit scales down
 };
 
 // Precisely calibrated presets that comfortably fit the frame with generous margins
@@ -1931,14 +1908,14 @@ const PRESETS = {
   'infinite-loop': {
     cardCount: 8, cardWidth: 420, cardHeight: 240, cardScale: 0.75, cardRadius: 20,
     orbitRx: 460, orbitRy: 180, orbitCx: 960, orbitCy: 540, orbitTilt: -6, orbitArc: 360,
-    depthScale: 0.30, camBlur: 4, launchAngle: 0,
+    depthScale: 55, camBlur: 4, launchAngle: 0,
     animMode: 'loop', animDuration: 6.0, revolutions: 1.0, staggerGap: 0,
     bezier: [0.0, 0.0, 1.0, 1.0], palette: 'cyberpunk', stageWidth: 1920, stageHeight: 1080
   },
   'cyber-spin': {
     cardCount: 10, cardWidth: 360, cardHeight: 210, cardScale: 0.70, cardRadius: 18,
     orbitRx: 460, orbitRy: 170, orbitCx: 960, orbitCy: 540, orbitTilt: 8, orbitArc: 360,
-    depthScale: 0.30, camBlur: 4, launchAngle: 0,
+    depthScale: 55, camBlur: 4, launchAngle: 0,
     animMode: 'loop', animDuration: 5.0, revolutions: 1.0, staggerGap: 0,
     bezier: [0.0, 0.0, 1.0, 1.0], palette: 'cyberpunk', stageWidth: 1920, stageHeight: 1080
   },
@@ -1952,14 +1929,14 @@ const PRESETS = {
   'wide-showcase': {
     cardCount: 5, cardWidth: 500, cardHeight: 280, cardScale: 0.75, cardRadius: 24,
     orbitRx: 500, orbitRy: 160, orbitCx: 960, orbitCy: 540, orbitTilt: 0, orbitArc: 240,
-    depthScale: 0.30, camBlur: 4.8, launchAngle: -120,
+    depthScale: 55, camBlur: 4.8, launchAngle: -120,
     animMode: 'burst', animDuration: 4.0, revolutions: 0.75, staggerGap: 60,
     bezier: [0.05, 0.90, 0.10, 1.00], palette: 'ocean', stageWidth: 1920, stageHeight: 1080
   },
   'compact-deck': {
     cardCount: 6, cardWidth: 360, cardHeight: 220, cardScale: 0.80, cardRadius: 18,
     orbitRx: 380, orbitRy: 160, orbitCx: 960, orbitCy: 540, orbitTilt: -4, orbitArc: 360,
-    depthScale: 0.25, camBlur: 3.2, launchAngle: -45,
+    depthScale: 60, camBlur: 3.2, launchAngle: -45,
     animMode: 'burst', animDuration: 3.0, revolutions: 1.0, staggerGap: 40,
     bezier: [0.2, 1.2, 0.2, 1.0], palette: 'monochrome', stageWidth: 1920, stageHeight: 1080
   },
@@ -2037,7 +2014,7 @@ const GEOMETRY_KEYS = [
   'radius', 'angleStep', 'gap', 'stepY', 'stepZ', 'cardYaw', 'falloff', 'scatter', 'edgeFade',
   'perspective', 'camTiltX', 'camYawY', 'camZ', 'sceneScale', 'camBlur', 'camFocus',
   'animMode', 'animDuration', 'holdRatio', 'revolutions', 'staggerGap', 'bezier', 'reverse',
-  'orbitRx', 'orbitRy', 'orbitTilt', 'orbitArc', 'depthScale', 'launchAngle',
+  'orbitRx', 'orbitRy', 'orbitTilt', 'orbitArc', 'depthScale', 'depthScaleRotate', 'launchAngle',
   'shadowBlur', 'shadowOpacity'
 ];
 
@@ -2066,6 +2043,7 @@ const state = {
   mediaFit: 'cover',
   repeatMedia: true,
   exportMediaMode: 'embed',
+  aeMediaFolder: (typeof localStorage !== 'undefined' && localStorage.getItem('cs_ae_media_folder')) || '',
   aeFps: 30,              // frame rate of the After Effects export
   // Keyframes: param id -> sorted [{ id, t, v, ease: [x1,y1,x2,y2], hold }]
   anim: {}
@@ -2179,6 +2157,49 @@ const effectivePerspective = () => (state.layout === 'orbit' ? 100000 : state.pe
  * (every card ends where the next card started), which is what makes the export loop seamless.
  * `intro` is 0→1 during a burst entrance and is used to fade cards in.
  */
+/**
+ * Left-to-right visual rank (0 = leftmost card, N-1 = rightmost card) at the current step,
+ * switching mid-hold so delayed cards never snap while finishing a jump.
+ */
+function getStepCardRank(i, N, t, D, dir, shift, hold, stagger = 0) {
+  const stepDur = D / N;
+  const switchLag = Math.min(hold * stepDur * 0.9, N * stagger + hold * stepDur * 0.05);
+  const kRank = Math.max(0, Math.floor((t - switchLag) / stepDur + 1e-9));
+  const off0 = dir * kRank + shift;
+
+  if (state.layout !== 'orbit') {
+    if (['wall', 'coverflow', 'helix', 'stack'].includes(state.layout)) {
+      const u = (i - off0) - Math.round((i - off0) / N) * N;
+      return clamp(Math.floor(u + N / 2 + 1e-6), 0, N - 1);
+    }
+    const fn = LAYOUT_FNS[state.layout];
+    const xs = Array.from({ length: N }, (_, j) => fn(j, N, j - off0).x);
+    let rank = 0;
+    for (let j = 0; j < N; j++) {
+      if (xs[j] < xs[i] - 1e-6 || (Math.abs(xs[j] - xs[i]) <= 1e-6 && j < i)) rank++;
+    }
+    return rank;
+  }
+
+  const prog0 = off0 / N;
+  const tiltRad = (state.orbitTilt * Math.PI) / 180;
+  const cosT = Math.cos(tiltRad), sinT = Math.sin(tiltRad);
+  const arcRad = (state.orbitArc * Math.PI) / 180;
+  const startRad = (state.launchAngle * Math.PI) / 180;
+  const xs = [];
+  for (let j = 0; j < N; j++) {
+    const ang = state.spacingMode === 'uniform'
+      ? getUniformAngleOnEllipse(j / N + prog0, state.orbitRx, state.orbitRy, state.orbitArc, state.launchAngle)
+      : startRad + (j / N) * arcRad + prog0 * 2 * Math.PI;
+    xs.push(state.orbitRx * Math.cos(ang) * cosT - state.orbitRy * Math.sin(ang) * sinT);
+  }
+  let rank = 0;
+  for (let j = 0; j < N; j++) {
+    if (xs[j] < xs[i] - 1e-6 || (Math.abs(xs[j] - xs[i]) <= 1e-6 && j < i)) rank++;
+  }
+  return rank;
+}
+
 function getScrollOffset(i, N, t) {
   const D = Math.max(0.1, state.animDuration);
   const dir = state.reverse ? -1 : 1;
@@ -2194,13 +2215,46 @@ function getScrollOffset(i, N, t) {
   }
 
   if (state.animMode === 'step') {
-    const stepDur = D / N;
-    const pos = t / stepDur;
-    const k = Math.floor(pos + 1e-9);
-    const local = pos - k;
+    const stagger = Math.max(0, state.staggerGap || 0) / 1000;
     const hold = clamp(state.holdRatio, 0, 0.95);
-    const moveP = local <= hold ? 0 : (local - hold) / (1 - hold);
-    return { offset: dir * (k + bezierEase(moveP)) + shift, intro: 1 };
+    const stepDur = D / N;
+    if (stagger <= 0) {
+      const pos = t / stepDur;
+      const k = Math.floor(pos + 1e-9);
+      const local = pos - k;
+      const moveP = local <= hold ? 0 : (local - hold) / (1 - hold);
+      return { offset: dir * (k + bezierEase(moveP)) + shift, intro: 1 };
+    }
+    const rank = getStepCardRank(i, N, t, D, dir, shift, hold, stagger);
+    const switchLag = Math.min(hold * stepDur * 0.9, N * stagger + hold * stepDur * 0.05);
+    const kRank = Math.max(0, Math.floor((t - switchLag) / stepDur + 1e-9));
+    const stepMove = (delaySec) => {
+      const u = (t - delaySec - kRank * stepDur) / stepDur;
+      return u <= hold ? 0 : Math.min(1, (u - hold) / (1 - hold));
+    };
+    let moveP, intro = 1;
+    if (dir === 1 && rank === 0) {
+      if (N % 2 === 0 && ['wall', 'coverflow', 'helix', 'stack'].includes(state.layout)) {
+        // For even N, rank 0 sits at -N/2 and wraps immediately on any movement, so animate it in on the right at N * stagger.
+        moveP = stepMove(N * stagger);
+      } else {
+        // For odd N, leftmost card leaves first (0ms), hides at the wrap edge, then animates in on the right at N * stagger.
+        const p0 = stepMove(0);
+        const pN = stepMove(N * stagger);
+        if (p0 < 0.5) {
+          moveP = p0;
+        } else if (pN < 0.5) {
+          moveP = 0.5;
+          intro = 0;
+        } else {
+          moveP = pN;
+          intro = clamp01((pN - 0.5) * 4);
+        }
+      }
+    } else {
+      moveP = stepMove(rank * stagger);
+    }
+    return { offset: dir * (kRank + bezierEase(moveP)) + shift, intro };
   }
 
   // Burst & settle: each card travels `revolutions` full loops and decelerates into place.
@@ -2297,9 +2351,17 @@ function getOrbitTransform(cardIndex, totalCards, t) {
   const maxRotY = Math.hypot(state.orbitRx * sinT, state.orbitRy * cosT);
   const depth = clamp(y / Math.max(1, maxRotY), -1, 1);
 
+  // Depth scale: 100 = normal (1.0 everywhere), 0 = scale 0 at the far side; rotated by depthScaleRotate.
+  const rotRad = ((state.depthScaleRotate || 0) * Math.PI) / 180;
+  const sProj = -x * Math.sin(rotRad) + y * Math.cos(rotRad);
+  const sMax = Math.hypot(state.orbitRx * Math.sin(tiltRad - rotRad), state.orbitRy * Math.cos(tiltRad - rotRad));
+  const scaleDepth = clamp(sProj / Math.max(1, sMax), -1, 1);
+  const ds = clamp(state.depthScale / 100, 0, 2);
+  const depthMul = ds + (1 - ds) * (1 + scaleDepth) / 2;
+
   return {
     x, y, z: 0, rotY: 0, rotX: 0, rotZ: 0, flip: 0,
-    scale: state.cardScale * (1 + state.depthScale * depth),
+    scale: state.cardScale * depthMul,
     opacity: 1,
     blur: cameraBlur((1 - depth) / 2),
     zIndex: Math.round(100 + 60 * depth),
@@ -2538,6 +2600,7 @@ function makeMediaItem(file) {
     type: file.type.startsWith('video/') ? 'video' : 'image',
     url: URL.createObjectURL(file),
     name: file.name,
+    path: file.path || file.webkitRelativePath || '',
     size: file.size,
     file,
     dataUrl: null
@@ -2843,7 +2906,7 @@ function autoFitOrbit(silent) {
 
   const padX = Math.max(60, stageW * 0.08);
   const padY = Math.max(50, stageH * 0.08);
-  const maxScale = state.cardScale * (1 + state.depthScale);
+  const maxScale = state.cardScale * Math.max(1, state.depthScale / 100);
   const maxCardW = state.cardWidth * maxScale;
   const maxCardH = state.cardHeight * maxScale;
   const availW = Math.max(100, (stageW - padX * 2 - maxCardW) / 2);
@@ -2887,7 +2950,7 @@ function animate(timestamp) {
 
   if (state.isPlaying) {
     state.currentTime += delta * state.speed;
-    const dur = activeDuration();
+    const dur = state.animDuration;
     if (state.currentTime > dur) {
       if (state.loop) {
         state.currentTime = state.currentTime % dur;
@@ -2900,7 +2963,7 @@ function animate(timestamp) {
   }
 
   updateTimelineUi();
-  renderActive(state.currentTime);
+  renderCards(state.currentTime);
   animFrameId = requestAnimationFrame(animate);
 }
 
@@ -3038,7 +3101,7 @@ function drawOrbitGuide() {
    ========================================================================= */
 
 function updateTimelineUi() {
-  const dur = activeDuration();
+  const dur = state.animDuration;
   const pct = Math.min(100, Math.max(0, (state.currentTime / dur) * 100));
   document.getElementById('scrubProgress').style.width = `${pct}%`;
   document.getElementById('scrubHandle').style.left = `${pct}%`;
@@ -3057,7 +3120,8 @@ function updateTimingHint() {
   if (!hint) return;
   const N = state.cardCount;
   if (state.animMode === 'step') {
-    hint.textContent = `${N} steps per loop · ${(state.animDuration / N).toFixed(2)}s per card (${Math.round(state.holdRatio * 100)}% hold). The speed graph shapes each move.`;
+    const gapText = state.staggerGap > 0 ? ` · ${Math.round(state.staggerGap)}ms card offset` : '';
+    hint.textContent = `${N} steps per loop · ${(state.animDuration / N).toFixed(2)}s per card (${Math.round(state.holdRatio * 100)}% hold${gapText}). The speed graph shapes each move.`;
   } else if (state.animMode === 'loop') {
     hint.textContent = `Every card travels one full lap per loop (${(state.animDuration / N).toFixed(2)}s per card slot), so the loop is seamless.`;
   } else if (state.animMode === 'static') {
@@ -3192,7 +3256,7 @@ function syncBezierInputs() {
 const NUMERIC_CONTROLS = [
   'cardCount', 'cardWidth', 'cardHeight', 'cardScale', 'cardRadius',
   'shadowBlur', 'shadowOpacity', 'orbitRx', 'orbitRy', 'orbitCx', 'orbitCy',
-  'orbitTilt', 'orbitArc', 'depthScale', 'launchAngle', 'camBlur', 'camFocus',
+  'orbitTilt', 'orbitArc', 'depthScale', 'depthScaleRotate', 'launchAngle', 'camBlur', 'camFocus',
   'cardTwistX', 'cardTwistY', 'cardTwistZ',
   'animDuration', 'revolutions', 'staggerGap', 'stageWidth', 'stageHeight',
   'radius', 'angleStep', 'gap', 'stepY', 'stepZ', 'cardYaw', 'falloff', 'scatter', 'edgeFade',
@@ -3209,9 +3273,10 @@ function updateLayoutVisibility() {
   document.querySelectorAll('.layout-btn').forEach(b => b.classList.toggle('active', b.dataset.layout === state.layout));
 
   const burst = state.animMode === 'burst';
+  const step = state.animMode === 'step';
   document.getElementById('rowRevolutions').style.display = burst ? 'flex' : 'none';
-  document.getElementById('rowStagger').style.display = burst ? 'flex' : 'none';
-  document.getElementById('rowHold').style.display = state.animMode === 'step' ? 'flex' : 'none';
+  document.getElementById('rowStagger').style.display = (burst || step) ? 'flex' : 'none';
+  document.getElementById('rowHold').style.display = step ? 'flex' : 'none';
   updateTimingHint();
 }
 
@@ -3273,7 +3338,7 @@ function updateCanvasSize() {
 
   stage.style.width = `${w}px`;
   stage.style.height = `${h}px`;
-  const bgColor = state.studioMode === 'text' ? state.text.bg : state.stageBgColor;
+  const bgColor = state.stageBgColor;
   stage.style.backgroundColor = state.transparentBg ? 'transparent' : bgColor;
   stage.style.backgroundImage = state.transparentBg ? 'radial-gradient(rgba(128, 128, 128, 0.45) 1px, transparent 1px)' : 'none';
   stage.style.backgroundSize = state.transparentBg ? '16px 16px' : '';
@@ -3766,7 +3831,7 @@ function setupEventListeners() {
       if (r === '16:9') { state.stageWidth = 1920; state.stageHeight = 1080; }
       else if (r === '9:16') { state.stageWidth = 1080; state.stageHeight = 1920; }
       else if (r === '1:1') { state.stageWidth = 1080; state.stageHeight = 1080; }
-      autoFitToFrame(state.studioMode === 'text');
+      autoFitToFrame();
     });
   });
 
@@ -3904,9 +3969,9 @@ function setupEventListeners() {
   function handleScrub(e) {
     const rect = track.getBoundingClientRect();
     const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-    state.currentTime = (x / rect.width) * activeDuration();
+    state.currentTime = (x / rect.width) * state.animDuration;
     updateTimelineUi();
-    renderActive(state.currentTime);
+    renderCards(state.currentTime);
   }
   track.addEventListener('mousedown', (e) => { isScrubbing = true; handleScrub(e); });
   window.addEventListener('mousemove', (e) => { if (isScrubbing) handleScrub(e); });
@@ -3977,7 +4042,7 @@ function setupEventListeners() {
         renderMediaGrid();
         updateTimingHint();
       }
-      if (id === 'animDuration' || id === 'holdRatio') updateTimingHint();
+      if (id === 'animDuration' || id === 'holdRatio' || id === 'staggerGap') updateTimingHint();
       if (id === 'animDuration') renderKeyframePanel();
       if (id === 'stageWidth' || id === 'stageHeight') updateCanvasSize();
       renderCards(state.currentTime);
@@ -4001,6 +4066,7 @@ function setupEventListeners() {
     state.animMode = e.target.value;
     state.currentTime = 0;
     updateLayoutVisibility();
+    renderCards(state.currentTime);
   });
 
   document.getElementById('checkReverse').addEventListener('change', (e) => {
@@ -4067,8 +4133,21 @@ function setupEventListeners() {
     renderCards(state.currentTime);
   });
 
+  const aeFolderInput = document.getElementById('aeMediaFolder');
+  const syncAeFolderRow = () => {
+    document.getElementById('rowAeMediaFolder').style.display = state.exportMediaMode === 'embed' ? 'flex' : 'none';
+  };
+  if (aeFolderInput) {
+    aeFolderInput.value = state.aeMediaFolder || '';
+    aeFolderInput.addEventListener('input', (e) => {
+      state.aeMediaFolder = e.target.value;
+      try { localStorage.setItem('cs_ae_media_folder', state.aeMediaFolder); } catch (_) {}
+    });
+  }
+  syncAeFolderRow();
   document.getElementById('exportMediaMode').addEventListener('change', (e) => {
     state.exportMediaMode = e.target.value;
+    syncAeFolderRow();
   });
 
   document.getElementById('aeFps').addEventListener('change', (e) => {
@@ -4099,14 +4178,14 @@ function setupEventListeners() {
   document.getElementById('btnViewCode').addEventListener('click', async () => {
     codeText.value = 'Generating…';
     modal.classList.add('open');
-    codeText.value = state.studioMode === 'text' ? await generateTextHtml() : await generateStandaloneHtml({ forDisplay: true });
+    codeText.value = await generateStandaloneHtml({ forDisplay: true });
   });
   document.getElementById('btnCloseModal').addEventListener('click', () => modal.classList.remove('open'));
   modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
 
   async function copyHtml() {
     try {
-      const html = state.studioMode === 'text' ? await generateTextHtml() : await generateStandaloneHtml();
+      const html = await generateStandaloneHtml();
       await navigator.clipboard.writeText(html);
       showToast('Standalone HTML copied');
     } catch (err) {
@@ -4117,7 +4196,7 @@ function setupEventListeners() {
   document.getElementById('btnModalCopyHtml').addEventListener('click', copyHtml);
 
   document.getElementById('btnModalCopyCss').addEventListener('click', async () => {
-    const html = state.studioMode === 'text' ? await generateTextHtml() : await generateStandaloneHtml();
+    const html = await generateStandaloneHtml();
     const cssMatch = html.match(/<style>([\s\S]*?)<\/style>/);
     if (cssMatch) {
       navigator.clipboard.writeText(cssMatch[1].trim()).then(() => showToast('CSS copied'));
@@ -4126,30 +4205,42 @@ function setupEventListeners() {
 
   async function downloadHtml() {
     showToast('Building HTML…');
-    const textMode = state.studioMode === 'text';
-    const html = textMode ? await generateTextHtml() : await generateStandaloneHtml();
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const html = await generateStandaloneHtml();
+    const base = `carousel-${state.layout}-${Date.now()}`;
+    const htmlName = `${base}.html`;
+
+    let blob, fileName = htmlName, packedZip = false;
+    if (state.exportMediaMode === 'files' && placedMediaCount()) {
+      const seen = new Set();
+      const mediaFiles = [];
+      for (let i = 0; i < state.cardCount; i++) {
+        const res = getResolvedMedia(i);
+        if (!res || seen.has(res.item.id)) continue;
+        seen.add(res.item.id);
+        mediaFiles.push({ name: res.item.name, data: new Uint8Array(await res.item.file.arrayBuffer()) });
+      }
+      if (mediaFiles.length) {
+        blob = buildZip([{ name: htmlName, data: new TextEncoder().encode(html) }, ...mediaFiles]);
+        fileName = `${base}.zip`;
+        packedZip = true;
+      }
+    }
+    if (!packedZip) {
+      blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = textMode ? `kinetic-text-${state.text.preset || 'custom'}-${Date.now()}.html` : `carousel-${state.layout}-${Date.now()}.html`;
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    const note = state.exportMediaMode === 'files' && placedMediaCount() ? ' Keep the media files next to it.' : '';
-    showToast(`HTML downloaded${note}`);
+    showToast(packedZip ? `Downloaded ${fileName} (HTML + media)` : 'HTML downloaded');
   }
   document.getElementById('btnExportHtml').addEventListener('click', downloadHtml);
   document.getElementById('btnModalDownload').addEventListener('click', downloadHtml);
-  document.getElementById('btnExportAe').addEventListener('click', () => (state.studioMode === 'text' ? downloadTextAeBuild() : downloadAeBuild()));
-
-  // Studio mode switch and text presets
-  document.querySelectorAll('#modeSwitch button').forEach((b) => b.addEventListener('click', () => setStudioMode(b.dataset.mode)));
-  const txSel = document.getElementById('txPresetSelect');
-  Object.entries(TEXT_PRESETS).forEach(([k, pr]) => { const o = document.createElement('option'); o.value = k; o.textContent = pr.name; txSel.appendChild(o); });
-  txSel.value = state.text.preset || 'composer';
-  txSel.addEventListener('change', () => applyTextPreset(txSel.value));
+  document.getElementById('btnExportAe').addEventListener('click', downloadAeBuild);
 }
 
 /* =========================================================================
@@ -4281,7 +4372,7 @@ function aeControllerSpec(layout, mode, nest) {
     mode === 'burst' ? { name: 'Burst Progress (%)', id: '__drive' } : null,
     { name: 'Scroll Offset', id: 'scrollShift' },
     mode === 'burst' ? { name: 'Revolutions', id: 'revolutions' } : null,
-    mode === 'burst' ? { name: 'Stagger (ms)', id: 'staggerGap' } : null,
+    (mode === 'burst' || mode === 'step') ? { name: 'Stagger (ms)', id: 'staggerGap' } : null,
     mode === 'burst' ? { name: 'Reverse', id: 'reverse', kind: 'check' } : null,
     { name: 'Card Scale (%)', id: 'cardScale', conv: pct },
     L('orbit') ? { name: 'Radius X', id: 'orbitRx' } : null,
@@ -4290,7 +4381,8 @@ function aeControllerSpec(layout, mode, nest) {
     L('orbit') ? { name: 'Arc Spacing', id: 'orbitArc' } : null,
     L('orbit') ? { name: 'Start Angle', id: 'launchAngle' } : null,
     L('orbit') ? { name: 'Even Spacing', id: '__uniform', kind: 'check', value: state.spacingMode === 'uniform' ? 1 : 0 } : null,
-    L('orbit') ? { name: 'Depth Scale', id: 'depthScale' } : null,
+    L('orbit') ? { name: 'Depth Scale (%)', id: 'depthScale' } : null,
+    L('orbit') ? { name: 'Depth Scale Rotate', id: 'depthScaleRotate' } : null,
     L('wall', 'helix', 'cylinder', 'ring', 'sphere') ? { name: 'Radius', id: 'radius' } : null,
     L('wall', 'helix') ? { name: 'Angle Step', id: 'angleStep' } : null,
     L('coverflow', 'stack') ? { name: 'Gap X', id: 'gap' } : null,
@@ -4371,11 +4463,8 @@ function aeExpressionLib(layout, mode) {
 
   if (layout === 'orbit') {
     return head.concat([
-      'var prog;',
-      mode === 'burst'
-        ? 'prog = C.effect("Burst Progress (%)")(1).valueAtTime(time - i * v("Stagger (ms)") / 1000) / 100;'
-        : 'prog = (v("Scroll (cards)") + v("Scroll Offset")) / N;',
       'var Rx = v("Radius X"), Ry = v("Radius Y"), arc = v("Arc Spacing"), st0 = v("Start Angle");',
+      'var tl = v("Orbit Tilt") * D2R, ct = Math.cos(tl), sn = Math.sin(tl);',
       'function uni(pn) {',
       '  var ar = arc * D2R, sr = st0 * D2R, n = 180, dp = ar / n, cum = [0], q, p1, p2, dx, dy;',
       '  for (q = 1; q <= n; q++) { p1 = sr + (q - 1) * dp; p2 = sr + q * dp; dx = Rx * (Math.cos(p2) - Math.cos(p1)); dy = Ry * (Math.sin(p2) - Math.sin(p1)); cum.push(cum[q - 1] + Math.sqrt(dx * dx + dy * dy)); }',
@@ -4383,16 +4472,35 @@ function aeExpressionLib(layout, mode) {
       '  for (q = 0; q < n; q++) { if (cum[q] <= tgt && tgt <= cum[q + 1]) { return sr + (q + (tgt - cum[q]) / Math.max(1e-6, cum[q + 1] - cum[q])) * dp; } }',
       '  return sr + pn * ar;',
       '}',
+      'function orbX(idx, pr) {',
+      '  var a = v("Even Spacing") ? uni(idx / N + pr) : st0 * D2R + (idx / N) * arc * D2R + pr * 2 * Math.PI;',
+      '  return Rx * Math.cos(a) * ct - Ry * Math.sin(a) * sn;',
+      '}',
+      'var prog;',
+      ...(mode === 'burst'
+        ? ['prog = C.effect("Burst Progress (%)")(1).valueAtTime(time - i * v("Stagger (ms)") / 1000) / 100;']
+        : mode === 'step'
+          ? [
+              'var stg = Math.max(0, v("Stagger (ms)")) / 1000, sc0 = C.effect("Scroll (cards)")(1);',
+              'var s0 = sc0.valueAtTime(time - (N - 1) * stg), k0 = s0 >= 0 ? Math.floor(s0 + 1e-6) : Math.ceil(s0 - 1e-6);',
+              'var pr0 = (k0 + v("Scroll Offset")) / N, xi = orbX(i, pr0), rnk = 0, qx, xq;',
+              'for (qx = 0; qx < N; qx++) { xq = orbX(qx, pr0); if (xq < xi - 1e-6 || (Math.abs(xq - xi) <= 1e-6 && qx < i)) rnk++; }',
+              'prog = (sc0.valueAtTime(time - rnk * stg) + v("Scroll Offset")) / N;'
+            ]
+          : ['prog = (v("Scroll (cards)") + v("Scroll Offset")) / N;']),
       'var ang;',
       mode === 'burst'
         ? 'if (v("Even Spacing")) { ang = uni(prog * (v("Revolutions") + i / N) + v("Scroll Offset") / N); } else { ang = st0 * D2R + prog * (v("Revolutions") * 2 * Math.PI + (i / N) * arc * D2R) + (v("Scroll Offset") / N) * 2 * Math.PI; }'
         : 'if (v("Even Spacing")) { ang = uni(i / N + prog); } else { ang = st0 * D2R + (i / N) * arc * D2R + prog * 2 * Math.PI; }',
-      'var tl = v("Orbit Tilt") * D2R, ct = Math.cos(tl), sn = Math.sin(tl);',
       'var ex = Rx * Math.cos(ang), ey = Ry * Math.sin(ang);',
       'var ox = ex * ct - ey * sn, oy = ex * sn + ey * ct;',
       'var mr = Math.sqrt((Rx * sn) * (Rx * sn) + (Ry * ct) * (Ry * ct));',
       'var dep = Math.max(-1, Math.min(1, oy / Math.max(1, mr)));',
-      'var sc = v("Card Scale (%)") / 100 * (1 + v("Depth Scale") * dep);',
+      'var sr = v("Depth Scale Rotate") * D2R, sPrj = -ox * Math.sin(sr) + oy * Math.cos(sr);',
+      'var sMax = Math.sqrt(Math.pow(Rx * Math.sin(tl - sr), 2) + Math.pow(Ry * Math.cos(tl - sr), 2));',
+      'var sDep = Math.max(-1, Math.min(1, sPrj / Math.max(1, sMax)));',
+      'var ds = Math.max(0, Math.min(2, v("Depth Scale (%)") / 100));',
+      'var sc = v("Card Scale (%)") / 100 * (ds + (1 - ds) * (1 + sDep) / 2);',
       'var op = 1;',
       'var bl = dof((1 - dep) / 2);',
       'var zi = Math.round(100 + 60 * dep);',
@@ -4409,6 +4517,22 @@ function aeExpressionLib(layout, mode) {
     'var bk2 = bp.numKeys > 1 ? bp.key(bp.numKeys).time : bk1 + 1;',
     'var intro = clamp01((bt - bk1) / Math.max(0.001, bk2 - bk1));',
     'var off = -(v("Reverse") ? -1 : 1) * (1 - bp.valueAtTime(bt) / 100) * v("Revolutions") * N + v("Scroll Offset");'
+  ] : mode === 'step' ? [
+    'var intro = 1;',
+    'var stg = Math.max(0, v("Stagger (ms)")) / 1000, sc0 = C.effect("Scroll (cards)")(1);',
+    'var s0 = sc0.valueAtTime(time - (N - 1) * stg), k0 = s0 >= 0 ? Math.floor(s0 + 1e-6) : Math.ceil(s0 - 1e-6);',
+    'var off0 = k0 + v("Scroll Offset");',
+    'var u0 = (i - off0) - Math.round((i - off0) / N) * N;',
+    'var rnk = Math.max(0, Math.min(N - 1, Math.floor(u0 + N / 2 + 1e-6)));',
+    'var scDir = sc0.numKeys > 1 && sc0.key(sc0.numKeys).value < sc0.key(1).value ? -1 : 1;',
+    'var scVal = sc0.valueAtTime(time - rnk * stg);',
+    'if (scDir > 0 && rnk === 0 && stg > 0) {',
+    '  if (N % 2 === 0) { scVal = sc0.valueAtTime(time - N * stg); } else {',
+    '    var f0 = sc0.valueAtTime(time) - k0, fN = sc0.valueAtTime(time - N * stg) - k0;',
+    '    if (f0 < 0.5) { scVal = k0 + f0; } else if (fN < 0.5) { scVal = k0 + 0.5; intro = 0; } else { scVal = k0 + fN; intro = clamp01((fN - 0.5) * 4); }',
+    '  }',
+    '}',
+    'var off = scVal + v("Scroll Offset");'
   ] : [
     'var intro = 1;',
     'var off = v("Scroll (cards)") + v("Scroll Offset");'
@@ -4632,7 +4756,14 @@ function buildAeData(fps, checkCount = 12) {
       results: aeExpressionResults(layout),
       structure,
       card: { w: cw, h: ch, fit: state.mediaFit },
-      media: mediaItems.map((m, k) => ({ file: mediaNames[k], video: m.type === 'video' })),
+      media: mediaItems.map((m, k) => {
+        if (state.exportMediaMode === 'files') {
+          return { file: mediaNames[k], path: '', video: m.type === 'video' };
+        }
+        const folder = (state.aeMediaFolder || '').trim().replace(/[\\/]+$/, '');
+        const resolvedPath = m.path || (folder ? `${folder}/${m.name}` : '');
+        return { file: m.name || mediaNames[k], path: resolvedPath, video: m.type === 'video' };
+      }),
       cards, checks, warn
     },
     mediaItems,
@@ -4822,30 +4953,45 @@ const AE_JSX_RUNTIME = String.raw`// Carousel Motion Studio -> After Effects bui
     var here = File($.fileName).parent;
     var dir = new Folder(here.fsName + '/media');
     if (dir.exists) { return dir; }
-    return Folder.selectDialog('Select the "media" folder that came with this carousel script');
+    return Folder.selectDialog('Select the folder containing your media files');
   }
   function importMedia(folder) {
-    var out = [], i, dir = null;
+    var out = [], i, dir = null, here = File($.fileName).parent;
     if (!DATA.media.length) { return out; }
-    dir = findMediaFolder();
     for (i = 0; i < DATA.media.length; i++) {
       out.push(null);
-      if (!dir) { continue; }
-      var f = new File(dir.fsName + '/' + DATA.media[i].file);
-      if (!f.exists) { WARN.push('Missing media file: ' + DATA.media[i].file); continue; }
+      var m = DATA.media[i], f = null;
+      if (m.path) {
+        var fp = new File(m.path);
+        if (fp.exists) { f = fp; }
+      }
+      if (!f) {
+        var fHere = new File(here.fsName + '/' + m.file);
+        if (fHere.exists) { f = fHere; }
+      }
+      if (!f) {
+        if (!dir) { dir = findMediaFolder(); }
+        if (dir) {
+          var fDir = new File(dir.fsName + '/' + m.file);
+          if (fDir.exists) { f = fDir; }
+        }
+      }
+      if (!f) {
+        f = File.openDialog('Locate media file: ' + m.file);
+      }
+      if (!f || !f.exists) { WARN.push('Missing media file: ' + m.file); continue; }
       try {
         var item = app.project.importFile(new ImportOptions(f));
         item.parentFolder = folder;
-        if (DATA.media[i].video && item.mainSource && item.duration > 0) {
+        if (m.video && item.mainSource && item.duration > 0) {
           // Videos loop on the cards in the studio, so loop the footage for the whole comp.
           item.mainSource.loop = Math.max(1, Math.ceil(DATA.dur / item.duration) + 1);
         }
         out[i] = item;
       } catch (e) {
-        WARN.push('Could not import ' + DATA.media[i].file + ': ' + e.toString());
+        WARN.push('Could not import ' + m.file + ': ' + e.toString());
       }
     }
-    if (!dir) { WARN.push('No media folder selected; cards were built without their images/videos.'); }
     return out;
   }
 
@@ -5223,7 +5369,7 @@ How it is controlled (${fps} fps)
 Swap media: open a card comp in the Cards folder, select "Media", Alt/Option-drag new footage onto it.
 `;
 
-/** Export button: sample, build the .jsx and download it (zipped with a media folder when cards use media). */
+/** Export button: sample, build the .jsx and download it (or .zip with media when "Link by filename" is selected). */
 async function downloadAeBuild() {
   showToast('Building After Effects script…');
   await new Promise(r => setTimeout(r, 30));
@@ -5234,10 +5380,7 @@ async function downloadAeBuild() {
   const enc = new TextEncoder();
 
   let blob, fileName;
-  if (!mediaItems.length) {
-    blob = new Blob([jsx], { type: 'application/javascript;charset=utf-8' });
-    fileName = jsxName;
-  } else {
+  if (state.exportMediaMode === 'files' && mediaItems.length) {
     const files = [
       { name: `${base}/${jsxName}`, data: enc.encode(jsx) },
       { name: `${base}/README.txt`, data: enc.encode(AE_README(jsxName, fps)) }
@@ -5247,6 +5390,9 @@ async function downloadAeBuild() {
     }
     blob = buildZip(files);
     fileName = `${base}.zip`;
+  } else {
+    blob = new Blob([jsx], { type: 'application/javascript;charset=utf-8' });
+    fileName = jsxName;
   }
 
   const url = URL.createObjectURL(blob);
@@ -5263,1969 +5409,6 @@ async function downloadAeBuild() {
 }
 
 /* =========================================================================
-   TEXT MODE — ENGINE (pure functions, also embedded verbatim in the HTML export)
-   =========================================================================
- * A text block is split into units (letters, words or lines). Every unit's look at time t comes from
- * txUnitPose(): one eased "in" progress per unit (delayed by its rank × stagger) blends the unit from a
- * "From" state to rest, and an optional "out" progress blends it to a "To" state. Rank comes from the
- * chosen order (forward, reverse, centre-out, edges-in, random), so word-by, letter-by and line-by
- * animation are the same maths with different splitting. The After Effects export ports these formulas
- * line for line into expressions, so the studio, the HTML and AE stay in step.
- * These functions must not reference studio globals: they are serialised with Function.toString().
- */
-
-function txClamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
-
-/** Exact cubic-bezier easing (bisection on x), so values match After Effects' bezier keys. */
-function txBez(e, x) {
-  if (x <= 0) return 0;
-  if (x >= 1) return 1;
-  var lo = 0, hi = 1, u = x, i, cx;
-  for (i = 0; i < 40; i++) {
-    u = (lo + hi) / 2;
-    cx = 3 * (1 - u) * (1 - u) * u * e[0] + 3 * (1 - u) * u * u * e[2] + u * u * u;
-    if (cx < x) lo = u; else hi = u;
-  }
-  u = (lo + hi) / 2;
-  return 3 * (1 - u) * (1 - u) * u * e[1] + 3 * (1 - u) * u * u * e[3] + u * u * u;
-}
-
-/** Deterministic per-unit random in [0,1) (same formula as the carousel scatter). */
-function txRand(i, k) {
-  var v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
-  return v - Math.floor(v);
-}
-
-function txHexRgb(hex) {
-  var h = String(hex || '#000').replace('#', '');
-  if (h.length === 3) h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
-  var n = parseInt(h.slice(0, 6), 16) || 0;
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-function txMixRgb(a, b, k) {
-  return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * k) + ',' + Math.round(a[1] + (b[1] - a[1]) * k) + ',' + Math.round(a[2] + (b[2] - a[2]) * k) + ')';
-}
-
-/**
- * Look of one unit at time t, relative to its resting layout.
- * x/y in px, s in %, r and rx in degrees, op in % (whole unit), blur in px, glyph = opacity of the letters
- * themselves (0..1, only below 1 during a shape reveal), shape = reveal-shape scale (0..1),
- * tint = how much of the reveal colour is still on the glyph (0..1).
- */
-function txUnitPose(u, T, t) {
-  var F = T.from;
-  var d = T.start + u.rankIn * T.stagger / 1000;
-  var p = txBez(T.ease, txClamp01((t - d) / Math.max(0.001, T.unitDur / 1000)));
-  var k = 1 - p;
-  var ph = 2 * Math.PI * F.waveFreq * u.lp;
-  var jit = T.jitter * (txRand(u.index, 7) * 2 - 1);
-  var o = {
-    x: (F.x + F.spread * (u.lp - 0.5) * 2) * k,
-    y: (F.y + F.waveY * Math.sin(ph)) * k,
-    s: 100 + (F.scale - 100) * k,
-    r: jit + (F.rotate + F.waveRot * Math.cos(ph) - jit) * k,
-    rx: F.rotX * k,
-    op: 100 + (F.opacity - 100) * k,
-    blur: F.blur * k,
-    glyph: 1,
-    shape: 0,
-    tint: 0
-  };
-  if (T.reveal.on) {
-    var a = Math.min(0.95, Math.max(0.05, T.reveal.split / 100));
-    var glyph = txClamp01((p - a) / (1 - a));
-    o.shape = p < a ? txClamp01(p / a) : 1 - glyph;
-    o.glyph = glyph;
-    o.tint = 1 - glyph;
-  }
-  if (T.out.on) {
-    var O = T.out.to;
-    var qd = T.out.start + u.rankOut * T.out.stagger / 1000;
-    var q = txBez(T.out.ease, txClamp01((t - qd) / Math.max(0.001, T.out.unitDur / 1000)));
-    o.x += O.x * q;
-    o.y += O.y * q;
-    o.s += (O.scale - 100) * q;
-    o.r += (O.rotate - jit) * q;
-    o.rx += O.rotX * q;
-    o.op += (O.opacity - 100) * q;
-    o.blur += O.blur * q;
-    o.shape = o.shape * (1 - q);
-  }
-  o.op = o.op < 0 ? 0 : (o.op > 100 ? 100 : o.op);
-  if (o.blur < 0) o.blur = 0;
-  return o;
-}
-
-/** List roll: which line is active at time t (fractional while moving). Hold, then an eased move, per line. */
-function txRoll(T, n, t) {
-  if (T.layout !== 'roll' || n < 2) return 0;
-  var R = T.roll, step = Math.max(0.05, R.step);
-  var x = (t - R.start) / step;
-  if (x <= 0) return 0;
-  var k = Math.floor(x);
-  if (k >= n - 1) return n - 1;
-  var hold = Math.min(0.95, Math.max(0, R.hold / 100));
-  var local = x - k;
-  return k + txBez(R.ease, local <= hold ? 0 : (local - hold) / (1 - hold));
-}
-
-/**
- * Decor shape at time t: v is its visibility progress (eased in, eased out after outAt).
- * sx/sy scale (0..1), x/y offset in px, op 0..1.
- */
-function txDecorPose(D, t) {
-  var dur = Math.max(0.001, D.dur);
-  var v = txBez(D.ease, txClamp01((t - D.delay) / dur));
-  if (D.outAt > 0) {
-    var outStart = Math.max(D.outAt, D.delay + dur);
-    v = v * (1 - txBez(D.ease, txClamp01((t - outStart) / dur)));
-  }
-  var o = { sx: 1, sy: 1, x: D.driftX * t, y: D.driftY * t, op: 1, v: v };
-  var a = D.anim;
-  if (a === 'wipe-l' || a === 'wipe-r') o.sx = v;
-  else if (a === 'wipe-u' || a === 'wipe-d') o.sy = v;
-  else if (a === 'pop') { o.sx = v; o.sy = v; }
-  else if (a === 'fade') o.op = txClamp01(v);
-  else if (a === 'slide-l') { o.x -= (1 - v) * D.dist; o.op = txClamp01(v * 3); }
-  else if (a === 'slide-r') { o.x += (1 - v) * D.dist; o.op = txClamp01(v * 3); }
-  else if (a === 'slide-u') { o.y -= (1 - v) * D.dist; o.op = txClamp01(v * 3); }
-  else if (a === 'slide-d') { o.y += (1 - v) * D.dist; o.op = txClamp01(v * 3); }
-  return o;
-}
-
-/** Transform-origin of a decor shape (the wipe grows from this edge). */
-function txDecorOrigin(anim) {
-  if (anim === 'wipe-l') return [0, 0.5];
-  if (anim === 'wipe-r') return [1, 0.5];
-  if (anim === 'wipe-u') return [0.5, 1];
-  if (anim === 'wipe-d') return [0.5, 0];
-  return [0.5, 0.5];
-}
-
-/** Build the DOM for a laid-out text model. Returns element handles for txRender. */
-function txBuildDom(mount, M, T) {
-  mount.innerHTML = '';
-  mount.style.position = 'absolute';
-  mount.style.left = '0';
-  mount.style.top = '0';
-  mount.style.width = M.W + 'px';
-  mount.style.height = M.H + 'px';
-  var R = { units: [], decor: [], back: null, front: null };
-  function layer() {
-    var d = document.createElement('div');
-    d.style.cssText = 'position:absolute;left:0;top:0;width:' + M.W + 'px;height:' + M.H + 'px;pointer-events:none;';
-    return d;
-  }
-  var back = layer(), text = layer(), front = layer();
-  text.style.perspective = T.perspective + 'px';
-  text.style.perspectiveOrigin = (M.W / 2) + 'px ' + (M.H / 2) + 'px';
-  mount.appendChild(back); mount.appendChild(text); mount.appendChild(front);
-
-  T.decor.forEach(function (D) {
-    var el = document.createElement('div');
-    var o = txDecorOrigin(D.anim);
-    var outline = D.kind === 'ring' || D.kind === 'outline' || D.kind === 'pill-outline';
-    var rad = D.kind === 'circle' || D.kind === 'ring' ? '50%' : (D.kind === 'pill' || D.kind === 'pill-outline' ? (Math.min(D.w, D.h) / 2) + 'px' : D.radius + 'px');
-    el.style.cssText = 'position:absolute;box-sizing:border-box;left:' + (M.W / 2 + D.x - D.w / 2) + 'px;top:' + (M.H / 2 + D.y - D.h / 2) + 'px;width:' + D.w + 'px;height:' + D.h + 'px;border-radius:' + rad + ';transform-origin:' + (o[0] * 100) + '% ' + (o[1] * 100) + '%;' +
-      (outline ? 'border:' + D.stroke + 'px solid ' + D.color + ';' : 'background:' + D.color + ';');
-    (D.front ? front : back).appendChild(el);
-    R.decor.push(el);
-  });
-
-  var clips = [];
-  M.lines.forEach(function (L) {
-    if (!T.mask) { clips.push(text); return; }
-    var c = document.createElement('div');
-    c.style.cssText = 'position:absolute;left:0;top:' + L.y + 'px;width:' + M.W + 'px;height:' + L.h + 'px;overflow:hidden;perspective:' + T.perspective + 'px;perspective-origin:' + (M.W / 2) + 'px ' + (M.H / 2 - L.y) + 'px;';
-    text.appendChild(c);
-    clips.push(c);
-  });
-
-  M.units.forEach(function (u) {
-    var el = document.createElement('div');
-    var oy = T.mask ? M.lines[u.line].y : 0;
-    var st = u.box;
-    el.style.cssText = 'position:absolute;box-sizing:border-box;white-space:pre;left:' + u.x + 'px;top:' + (u.y - oy) + 'px;width:' + u.w + 'px;height:' + u.h + 'px;' +
-      'padding:' + u.padY + 'px ' + u.padX + 'px;font-family:' + JSON.stringify(u.font).replace(/"/g, "'") + ',sans-serif;font-weight:' + u.weight + ';font-size:' + u.size + 'px;' +
-      'line-height:' + u.lh + 'px;letter-spacing:' + (u.tracking / 1000) + 'em;transform-origin:50% 50%;will-change:transform,opacity;' +
-      (st ? 'border-radius:' + u.radius + 'px;' + (st.fill ? 'background:' + st.fill + ';' : '') + (st.stroke ? 'box-shadow:inset 0 0 0 ' + u.strokeW + 'px ' + st.stroke + ';' : '') : '');
-    var shapeEl = null;
-    if (u.shape) {
-      shapeEl = document.createElement('div');
-      shapeEl.style.cssText = 'position:absolute;left:' + u.shape.x + 'px;top:' + u.shape.y + 'px;width:' + u.shape.w + 'px;height:' + u.shape.h + 'px;border-radius:' + u.shape.r + 'px;background:' + u.shape.color + ';transform-origin:50% 50%;';
-      el.appendChild(shapeEl);
-    }
-    var spans = [];
-    u.parts.forEach(function (p) {
-      var s = document.createElement('span');
-      s.textContent = p.t;
-      s.style.color = p.c;
-      s.style.position = 'relative';
-      el.appendChild(s);
-      spans.push(s);
-    });
-    clips[u.line].appendChild(el);
-    R.units.push({ el: el, spans: spans, shapeEl: shapeEl });
-  });
-  return R;
-}
-
-/** Draw the text model at time t. */
-function txRender(R, M, T, t) {
-  var roll = txRoll(T, M.lines.length, t);
-  var rollOn = T.layout === 'roll';
-  var dimRgb = txHexRgb(T.roll.dimColor), actRgb = txHexRgb(T.roll.activeColor);
-  M.units.forEach(function (u, i) {
-    var h = R.units[i], o = txUnitPose(u, T, t);
-    var y = o.y, op = o.op / 100, col = null;
-    if (rollOn) {
-      y -= roll * M.lineStep;
-      var a = txClamp01(1 - Math.abs(u.line - roll));
-      op = op * (T.roll.dimOpacity / 100 + (1 - T.roll.dimOpacity / 100) * a);
-      col = txMixRgb(dimRgb, actRgb, a);
-    }
-    h.el.style.transform = 'translate(' + o.x.toFixed(3) + 'px,' + y.toFixed(3) + 'px) rotate(' + o.r.toFixed(3) + 'deg) rotateX(' + o.rx.toFixed(3) + 'deg) scale(' + (o.s / 100).toFixed(5) + ')';
-    h.el.style.opacity = op.toFixed(4);
-    h.el.style.filter = o.blur > 0.01 ? 'blur(' + o.blur.toFixed(2) + 'px)' : '';
-    if (h.shapeEl) {
-      h.shapeEl.style.transform = 'scale(' + o.shape.toFixed(4) + ')';
-      h.shapeEl.style.opacity = o.shape > 0.0005 ? '1' : '0';
-    }
-    var tinting = o.tint > 0.001 && !!u.shape;
-    var glyphOp = o.glyph.toFixed(4);
-    u.parts.forEach(function (p, j) {
-      var s = h.spans[j];
-      if (s._op !== glyphOp) { s.style.opacity = glyphOp; s._op = glyphOp; }
-      if (col || tinting || h.tinted) {
-        s.style.color = col ? col : (tinting ? txMixRgb(txHexRgb(p.c), txHexRgb(u.shape.color), o.tint) : p.c);
-      }
-    });
-    h.tinted = !!(col || tinting);
-  });
-  T.decor.forEach(function (D, i) {
-    var o = txDecorPose(D, t);
-    var el = R.decor[i];
-    el.style.transform = 'translate(' + o.x.toFixed(3) + 'px,' + o.y.toFixed(3) + 'px) rotate(' + D.rot + 'deg) scale(' + o.sx.toFixed(5) + ',' + o.sy.toFixed(5) + ')';
-    el.style.opacity = (o.op * D.opacity / 100).toFixed(4);
-  });
-}
-
-/* =========================================================================
-   TEXT MODE — STUDIO (state, fonts, layout measurement, presets, UI, HTML export)
-   ========================================================================= */
-
-const TX_EASES = {
-  'expo-out': { name: 'Expo Out', e: [0.16, 1, 0.3, 1] },
-  'quint-out': { name: 'Quint Out', e: [0.22, 1, 0.36, 1] },
-  'back-out': { name: 'Back Out (overshoot)', e: [0.34, 1.56, 0.64, 1] },
-  'snap': { name: 'Snappy Overshoot', e: [0.2, 1.4, 0.3, 1] },
-  'smooth': { name: 'Smooth In-Out', e: [0.65, 0, 0.35, 1] },
-  'ease-out': { name: 'Ease Out', e: [0, 0, 0.58, 1] },
-  'ease-in': { name: 'Ease In', e: [0.7, 0, 0.84, 0] },
-  'anticipate': { name: 'Anticipate', e: [0.6, -0.28, 0.74, 0.05] },
-  'linear': { name: 'Linear', e: [0, 0, 1, 1] }
-};
-
-const TX_GOOGLE_FONTS = [
-  'Inter', 'Archivo Black', 'Space Grotesk', 'DM Sans', 'Poppins', 'Montserrat', 'Manrope', 'Sora', 'Outfit',
-  'Syne', 'Unbounded', 'Bricolage Grotesque', 'Archivo', 'Rubik', 'Bebas Neue', 'Anton', 'Barlow Condensed',
-  'Luckiest Guy', 'Bowlby One SC', 'Fredoka', 'Playfair Display', 'Instrument Serif', 'DM Serif Display',
-  'Space Mono', 'JetBrains Mono'
-];
-const TX_SYSTEM_FONTS = ['Helvetica Neue', 'Arial', 'Georgia', 'Times New Roman', 'Courier New'];
-const TX_WEIGHTS = [[100, 'Thin'], [200, 'ExtraLight'], [300, 'Light'], [400, 'Regular'], [500, 'Medium'], [600, 'SemiBold'], [700, 'Bold'], [800, 'ExtraBold'], [900, 'Black']];
-
-const TX_LINE_DEFAULT = { font: 'Inter', weight: 700, size: 120, color: '#111111', tracking: 0, palette: '' };
-
-const TEXT_DEFAULTS = {
-  text: 'Your headline',
-  lines: [],
-  align: 'center', lineGap: 10, offsetX: 0, offsetY: 0, layout: 'block',
-  bg: '#f2f1ee', duration: 4,
-  unit: 'word', order: 'forward', start: 0.2, stagger: 80, unitDur: 700, ease: [0.16, 1, 0.3, 1],
-  from: { opacity: 0, x: 0, y: 60, scale: 100, rotate: 0, rotX: 0, blur: 0, spread: 0, waveY: 0, waveRot: 0, waveFreq: 1 },
-  mask: false, jitter: 0, perspective: 1000,
-  out: {
-    on: false, start: 3, stagger: 40, unitDur: 500, order: 'forward', ease: [0.7, 0, 0.84, 0],
-    to: { opacity: 0, x: 0, y: -40, scale: 100, rotate: 0, rotX: 0, blur: 0 }
-  },
-  box: { on: false, padX: 30, padY: 12, radius: 999, stroke: 3, gap: 18, styles: [{ fill: '#1f2a7a', stroke: '', text: '#ffffff' }] },
-  reveal: { on: false, split: 50, shape: 'mix', colors: '#d6c8f5, #c3ef1e, #3ccfb0, #a07cf0' },
-  roll: { start: 0.4, step: 0.9, hold: 55, ease: [0.65, 0, 0.35, 1], dimOpacity: 45, dimColor: '#8ea2cf', activeColor: '#ffffff' },
-  decor: []
-};
-
-const TX_DECOR_DEFAULT = {
-  kind: 'rect', color: '#2ac8ff', x: 0, y: 0, w: 200, h: 200, radius: 0, stroke: 3, rot: 0, opacity: 100, front: false,
-  anim: 'pop', delay: 0, dur: 0.7, ease: [0.16, 1, 0.3, 1], outAt: 0, dist: 300, driftX: 0, driftY: 0
-};
-
-const txClone = (o) => JSON.parse(JSON.stringify(o));
-function txDeepMerge(base, over) {
-  const out = txClone(base);
-  Object.keys(over || {}).forEach((k) => {
-    const v = over[k];
-    if (v && typeof v === 'object' && !Array.isArray(v) && out[k] && typeof out[k] === 'object' && !Array.isArray(out[k])) out[k] = txDeepMerge(out[k], v);
-    else out[k] = txClone(v);
-  });
-  return out;
-}
-const txLine = (o) => ({ ...TX_LINE_DEFAULT, ...o });
-const txDecor = (o) => ({ ...txClone(TX_DECOR_DEFAULT), ...o });
-
-/**
- * Kinetic-type presets. The first five follow the reference boards (shapes intro, SaaS pills, word list roll,
- * shapes-into-letters, wavy chunky type); the rest cover the classic letter / word / line animations.
- */
-const TEXT_PRESETS = {
-  composer: {
-    name: 'Intro with Blocks (Composer)', stage: [1920, 1080],
-    T: {
-      text: 'Introducing\n{#d4231c:C}omposer',
-      lines: [txLine({ font: 'Inter', weight: 500, size: 46, color: '#111111' }), txLine({ font: 'Inter', weight: 800, size: 240, color: '#0d0d0d', tracking: -45 })],
-      lineGap: -4, bg: '#ececec', duration: 4,
-      unit: 'letter', order: 'forward', start: 0.35, stagger: 45, unitDur: 750, ease: TX_EASES['expo-out'].e,
-      from: { opacity: 0, y: 150 }, mask: true,
-      decor: [
-        txDecor({ kind: 'rect', color: '#ffb938', x: -830, y: -330, w: 320, h: 40, anim: 'wipe-l', delay: 0.05, dur: 0.8 }),
-        txDecor({ kind: 'rect', color: '#f8b4e3', x: -560, y: -100, w: 300, h: 300, anim: 'wipe-u', delay: 0.25, dur: 0.8 }),
-        txDecor({ kind: 'outline', color: '#c8c8c8', x: -890, y: 40, w: 130, h: 130, stroke: 3, anim: 'fade', delay: 0.4, dur: 0.6 }),
-        txDecor({ kind: 'rect', color: '#2ac8ff', x: 340, y: 150, w: 560, h: 210, anim: 'wipe-l', delay: 1.0, dur: 0.8 }),
-        txDecor({ kind: 'rect', color: '#12a05c', x: 925, y: -230, w: 80, h: 280, anim: 'wipe-d', delay: 0.55, dur: 0.8 }),
-        txDecor({ kind: 'rect', color: '#dcdcdc', x: 470, y: -260, w: 46, h: 46, anim: 'pop', delay: 1.2, dur: 0.5, ease: TX_EASES['back-out'].e }),
-        txDecor({ kind: 'rect', color: '#ff5a1f', x: 518, y: -260, w: 46, h: 46, anim: 'pop', delay: 1.3, dur: 0.5, ease: TX_EASES['back-out'].e }),
-        txDecor({ kind: 'rect', color: '#c084fc', x: 470, y: -212, w: 46, h: 46, anim: 'pop', delay: 1.4, dur: 0.5, ease: TX_EASES['back-out'].e }),
-        txDecor({ kind: 'rect', color: '#e7e7e7', x: 518, y: -212, w: 46, h: 46, anim: 'pop', delay: 1.5, dur: 0.5, ease: TX_EASES['back-out'].e })
-      ]
-    }
-  },
-  pills: {
-    name: 'SaaS Pills (word boxes)', stage: [1920, 1080],
-    T: {
-      text: 'Animation\nFor SaaS Design',
-      lines: [txLine({ font: 'Inter', weight: 500, size: 64, color: '#1f2a7a' }), txLine({ font: 'Inter', weight: 500, size: 64, color: '#1f2a7a' })],
-      lineGap: 34, offsetX: -40, bg: '#e9e7f7', duration: 4,
-      unit: 'word', order: 'forward', start: 0.35, stagger: 120, unitDur: 800, ease: TX_EASES['back-out'].e,
-      from: { opacity: 0, y: 24, scale: 40 },
-      box: {
-        on: true, padX: 52, padY: 26, radius: 999, stroke: 3, gap: 26,
-        styles: [
-          { fill: '#1f2a7a', stroke: '', text: '#ffffff' }, { fill: '#a9b2fa', stroke: '', text: '#1f2a7a' },
-          { fill: '', stroke: '#8d93ee', text: '#1f2a7a' }, { fill: '', stroke: '#8d93ee', text: '#1f2a7a' }
-        ]
-      },
-      decor: [
-        txDecor({ kind: 'pill', color: '#b3baf9', x: -520, y: -330, w: 400, h: 116, anim: 'fade', delay: 0, dur: 0.8, driftX: 28 }),
-        txDecor({ kind: 'pill-outline', color: '#9aa0f2', x: 300, y: -330, w: 320, h: 116, stroke: 3, anim: 'fade', delay: 0.1, dur: 0.8, driftX: -24 }),
-        txDecor({ kind: 'pill-outline', color: '#c9ccf6', x: 820, y: -40, w: 360, h: 116, stroke: 3, anim: 'fade', delay: 0.2, dur: 0.8, driftX: -18 }),
-        txDecor({ kind: 'pill-outline', color: '#9aa0f2', x: -900, y: 40, w: 320, h: 130, stroke: 3, anim: 'fade', delay: 0.15, dur: 0.8, driftX: 20 }),
-        txDecor({ kind: 'pill', color: '#a9b2fa', x: -620, y: 380, w: 430, h: 116, anim: 'fade', delay: 0.05, dur: 0.8, driftX: 22 }),
-        txDecor({ kind: 'ring', color: '#9aa0f2', x: 300, y: -100, w: 116, h: 116, stroke: 3, anim: 'pop', delay: 0.9, dur: 0.6, ease: TX_EASES['back-out'].e, front: true })
-      ]
-    }
-  },
-  roll: {
-    name: 'Word List Roll (Travelers)', stage: [1920, 1080],
-    T: {
-      text: 'Airlines\nLegislators\nEngineers\nTravelers\nEducators\nIndustry\nInvestors',
-      lines: [txLine({ font: 'Space Grotesk', weight: 500, size: 108, color: '#ffffff' })],
-      layout: 'roll', align: 'left', lineGap: 0, offsetX: 430, bg: '#1d3b72', duration: 6.8,
-      unit: 'line', order: 'forward', start: 0, stagger: 60, unitDur: 700, ease: TX_EASES['expo-out'].e,
-      from: { opacity: 0, y: 40 },
-      roll: { start: 0.8, step: 0.85, hold: 45, ease: TX_EASES.smooth.e, dimOpacity: 55, dimColor: '#7f95c9', activeColor: '#ffffff' },
-      decor: [
-        txDecor({ kind: 'rect', color: '#f0ebe0', x: -500, y: 60, w: 560, h: 640, anim: 'slide-u', dist: 180, delay: 0.1, dur: 0.9, ease: TX_EASES['quint-out'].e })
-      ]
-    }
-  },
-  control: {
-    name: 'Shapes into Letters (Control)', stage: [1080, 1080],
-    T: {
-      text: 'Control',
-      lines: [txLine({ font: 'Inter', weight: 800, size: 170, color: '#22202d', tracking: -40 })],
-      bg: '#cfcdd3', duration: 3.4,
-      unit: 'letter', order: 'forward', start: 0.3, stagger: 140, unitDur: 1000, ease: TX_EASES.smooth.e,
-      from: { opacity: 100, x: -90, y: 0, scale: 100 },
-      reveal: { on: true, split: 45, shape: 'mix', colors: '#d6c8f5, #c6ef24, #3ccfb0, #a37ef2, #1d4b47, #d6c8f5, #c9b8f2' }
-    }
-  },
-  wavy: {
-    name: 'Wavy Pop (Four Day Weekend)', stage: [1080, 1080],
-    T: {
-      text: 'FOUR DAY\n{#a3241b:Y}{#ec6b2d:E}{#3e7fe9:A}{#a3241b:H}{#ec6b2d:!}\nWEEKEND',
-      lines: [
-        txLine({ font: 'Luckiest Guy', weight: 400, size: 128, color: '#fff9ee' }),
-        txLine({ font: 'Luckiest Guy', weight: 400, size: 230, color: '#fff9ee' }),
-        txLine({ font: 'Luckiest Guy', weight: 400, size: 128, color: '#fff9ee' })
-      ],
-      lineGap: -16, bg: '#f6bf3e', duration: 3,
-      unit: 'letter', order: 'forward', start: 0.2, stagger: 40, unitDur: 900, ease: TX_EASES['back-out'].e,
-      from: { opacity: 0, scale: 30, rotate: -8, waveY: 120, waveRot: 28, waveFreq: 1.3 }, jitter: 3
-    }
-  },
-  fadeUpWords: {
-    name: 'Fade Up · word by word (in + out)', stage: [1920, 1080],
-    T: {
-      text: 'Make every word\ncount.',
-      lines: [txLine({ font: 'Inter', weight: 700, size: 130, color: '#111111', tracking: -20 })],
-      bg: '#f4f2ee', duration: 4.2,
-      unit: 'word', stagger: 90, unitDur: 800, from: { opacity: 0, y: 60 },
-      out: { on: true, start: 3.2, stagger: 40, unitDur: 500, ease: TX_EASES['ease-in'].e, to: { opacity: 0, y: -40 } }
-    }
-  },
-  typewriter: {
-    name: 'Typewriter · letter by letter', stage: [1920, 1080],
-    T: {
-      text: 'Typing, one letter\nat a time_',
-      lines: [txLine({ font: 'JetBrains Mono', weight: 500, size: 84, color: '#e5e7eb' })],
-      align: 'left', offsetX: -40, bg: '#0b0f19', duration: 3.5,
-      unit: 'letter', start: 0.2, stagger: 55, unitDur: 10, ease: TX_EASES.linear.e, from: { opacity: 0, y: 0 }
-    }
-  },
-  maskRise: {
-    name: 'Mask Rise · line by line', stage: [1920, 1080],
-    T: {
-      text: 'Lines that rise\nfrom behind\na mask.',
-      lines: [txLine({ font: 'Instrument Serif', weight: 400, size: 150, color: '#141414' })],
-      lineGap: -6, bg: '#ece7df', duration: 3.2,
-      unit: 'line', start: 0.2, stagger: 180, unitDur: 950, ease: TX_EASES['quint-out'].e, from: { opacity: 100, y: 190 }, mask: true
-    }
-  },
-  flip3d: {
-    name: '3D Flip · letters', stage: [1920, 1080],
-    T: {
-      text: 'FLIP IT',
-      lines: [txLine({ font: 'Archivo Black', weight: 400, size: 230, color: '#ffffff' })],
-      bg: '#111111', duration: 2.8, perspective: 900,
-      unit: 'letter', stagger: 60, unitDur: 900, ease: TX_EASES['back-out'].e, from: { opacity: 0, y: 30, rotX: -95 }
-    }
-  },
-  blurIn: {
-    name: 'Blur In · words', stage: [1920, 1080],
-    T: {
-      text: 'Soft focus\nreveal',
-      lines: [txLine({ font: 'Sora', weight: 600, size: 150, color: '#ffffff', tracking: -20 })],
-      bg: '#0f172a', duration: 3,
-      unit: 'word', stagger: 140, unitDur: 1100, ease: TX_EASES['quint-out'].e, from: { opacity: 0, y: 0, scale: 115, blur: 30 }
-    }
-  },
-  scalePop: {
-    name: 'Scale Pop · centre out', stage: [1080, 1080],
-    T: {
-      text: 'POP!',
-      lines: [txLine({ font: 'Bowlby One SC', weight: 400, size: 280, color: '#111111', palette: '#ef4444, #f59e0b, #10b981, #3b82f6' })],
-      bg: '#fdf6e7', duration: 2.6,
-      unit: 'letter', order: 'center', stagger: 90, unitDur: 800, ease: TX_EASES.snap.e, from: { opacity: 0, y: 0, scale: 0, rotate: -20 }
-    }
-  },
-  trackingIn: {
-    name: 'Tracking In · letters gather', stage: [1920, 1080],
-    T: {
-      text: 'EXPANSION',
-      lines: [txLine({ font: 'Bebas Neue', weight: 400, size: 260, color: '#111111', tracking: 20 })],
-      bg: '#f5f5f4', duration: 3,
-      unit: 'letter', order: 'forward', stagger: 0, unitDur: 1500, ease: TX_EASES['expo-out'].e, from: { opacity: 0, y: 0, spread: 900 }
-    }
-  },
-  randomDrop: {
-    name: 'Random Drop · letters', stage: [1920, 1080],
-    T: {
-      text: 'Random\nletters drop',
-      lines: [txLine({ font: 'Rubik', weight: 800, size: 150, color: '#1e1b4b' })],
-      bg: '#e0e7ff', duration: 3,
-      unit: 'letter', order: 'random', stagger: 28, unitDur: 800, ease: TX_EASES['back-out'].e, from: { opacity: 0, y: -260, rotate: 40 }
-    }
-  }
-};
-
-/* ---------- fonts ---------- */
-
-let txFontsVersion = 0;
-const txFontLinks = new Set();
-const txFontFaces = new Set();
-
-const txIsSystemFont = (f) => TX_SYSTEM_FONTS.includes(f);
-
-/** Load a Google font (all weights; the v1 CSS API skips weights a family doesn't have). */
-function txEnsureFont(family, weight) {
-  if (!family || txIsSystemFont(family)) return;
-  if (!txFontLinks.has(family)) {
-    txFontLinks.add(family);
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = `https://fonts.googleapis.com/css?family=${encodeURIComponent(family).replace(/%20/g, '+')}:100,200,300,400,500,600,700,800,900&display=swap`;
-    document.head.appendChild(link);
-  }
-  const key = `${family}|${weight}`;
-  if (txFontFaces.has(key) || !document.fonts) return;
-  txFontFaces.add(key);
-  const tryLoad = (n) => document.fonts.load(`${weight} 40px "${family}"`).then((faces) => {
-    if (faces.length) { txFontsVersion++; return; }
-    if (n > 0) setTimeout(() => tryLoad(n - 1), 400); // stylesheet may still be on its way
-  }).catch(() => {});
-  tryLoad(8);
-}
-
-function txFontList() {
-  return [...new Set([...TX_GOOGLE_FONTS, ...(state.textCustomFonts || [])])];
-}
-
-/* ---------- text model (layout measured in the browser) ---------- */
-
-/** Split "{#hex:text}" colour markup into parts. */
-function txParseMarkup(s) {
-  const parts = [];
-  const re = /\{(#[0-9a-fA-F]{3,8}):([^}]*)\}/g;
-  let last = 0, m;
-  while ((m = re.exec(s))) {
-    if (m.index > last) parts.push({ t: s.slice(last, m.index), c: null });
-    parts.push({ t: m[2], c: m[1] });
-    last = m.index + m[0].length;
-  }
-  if (last < s.length) parts.push({ t: s.slice(last), c: null });
-  return parts;
-}
-
-function txLineStyle(T, i) {
-  const L = T.lines;
-  return txLine(L[Math.min(i, L.length - 1)] || {});
-}
-
-const txPalette = (str) => String(str || '').split(/[\s,]+/).filter(c => /^#[0-9a-f]{3,8}$/i.test(c));
-
-/** Rank of every unit for an order mode (centre/edges give fractional ranks so both sides start together). */
-function txRanks(n, order) {
-  const mid = (n - 1) / 2;
-  if (order === 'reverse') return Array.from({ length: n }, (_, k) => n - 1 - k);
-  if (order === 'center') return Array.from({ length: n }, (_, k) => Math.abs(k - mid));
-  if (order === 'edges') return Array.from({ length: n }, (_, k) => mid - Math.abs(k - mid));
-  if (order === 'random') {
-    const idx = Array.from({ length: n }, (_, k) => k).sort((a, b) => txRand(a, 3) - txRand(b, 3));
-    const r = new Array(n);
-    idx.forEach((k, pos) => { r[k] = pos; });
-    return r;
-  }
-  return Array.from({ length: n }, (_, k) => k);
-}
-
-/**
- * Measure the text with the browser's own layout and return absolute unit boxes.
- * Units are inline-blocks so the AE export can place one text layer per unit at the same spot.
- */
-function txLayout(T, W, H) {
-  const lines = String(T.text).split('\n');
-  const host = document.createElement('div');
-  host.style.cssText = 'position:absolute;left:-100000px;top:0;visibility:hidden;white-space:pre;';
-  document.body.appendChild(host);
-  const boxOn = T.box.on && T.unit !== 'letter';
-  const styles = T.box.styles.length ? T.box.styles : [{ fill: '#1f2a7a', stroke: '', text: '' }];
-  const revealColors = txPalette(T.reveal.colors);
-  const units = [];
-  const lineInfo = [];
-  let unitIndex = 0;
-
-  lines.forEach((raw, li) => {
-    const st = txLineStyle(T, li);
-    txEnsureFont(st.font, st.weight);
-    const lh = Math.round(st.size * 1.2);
-    const div = document.createElement('div');
-    div.style.cssText = `display:inline-block;font-family:"${st.font}",sans-serif;font-weight:${st.weight};font-size:${st.size}px;line-height:${lh}px;letter-spacing:${st.tracking / 1000}em;white-space:pre;`;
-    const marker = document.createElement('span');
-    marker.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline;';
-    const pal = txPalette(st.palette);
-    const parts = txParseMarkup(raw);
-    const lineUnits = [];
-    const addUnit = (unitParts) => {
-      const sp = document.createElement('span');
-      sp.style.display = 'inline-block';
-      if (boxOn) sp.style.padding = `${T.box.padY}px ${T.box.padX}px`;
-      unitParts.forEach(p => { const s = document.createElement('span'); s.textContent = p.t; sp.appendChild(s); });
-      div.appendChild(sp);
-      lineUnits.push({ el: sp, parts: unitParts });
-    };
-    const addSpace = (txt) => {
-      if (boxOn) { const g = document.createElement('span'); g.style.cssText = `display:inline-block;width:${T.box.gap}px;`; div.appendChild(g); return; }
-      div.appendChild(document.createTextNode(txt));
-    };
-    if (T.unit === 'line') {
-      if (parts.some(p => p.t.trim())) addUnit(parts.filter(p => p.t.length));
-    } else {
-      // Flatten to characters with their markup colour, then group into letters or words.
-      const chars = [];
-      parts.forEach(p => Array.from(p.t).forEach(ch => chars.push({ ch, c: p.c })));
-      if (T.unit === 'letter') {
-        chars.forEach(({ ch, c }) => (/\s/.test(ch) ? addSpace(ch) : addUnit([{ t: ch, c }])));
-      } else {
-        let word = [];
-        const flush = () => {
-          if (!word.length) return;
-          const grouped = [];
-          word.forEach(({ ch, c }) => {
-            const last = grouped[grouped.length - 1];
-            if (last && last.c === c) last.t += ch; else grouped.push({ t: ch, c });
-          });
-          addUnit(grouped);
-          word = [];
-        };
-        chars.forEach((o) => { if (/\s/.test(o.ch)) { flush(); addSpace(o.ch); } else word.push(o); });
-        flush();
-      }
-    }
-    div.appendChild(marker);
-    host.appendChild(div);
-    const dr = div.getBoundingClientRect();
-    const baseline = marker.getBoundingClientRect().top - dr.top;
-    const lineW = dr.width;
-    const lineH = Math.max(lh, dr.height);
-    lineInfo.push({ w: lineW, h: lineH, baseline, st, units: lineUnits.map((u, k) => {
-      const r = u.el.getBoundingClientRect();
-      return { x: r.left - dr.left, y: r.top - dr.top, w: r.width, h: r.height, parts: u.parts, k };
-    }), pal });
-    host.removeChild(div);
-  });
-  document.body.removeChild(host);
-
-  // Stack the lines and place the block.
-  const gapOf = (h) => h * T.lineGap / 100;
-  const blockW = Math.max(1, ...lineInfo.map(l => l.w));
-  const alignF = T.align === 'left' ? 0 : (T.align === 'right' ? 1 : 0.5);
-  const roll = T.layout === 'roll';
-  const step = Math.max(1, ...lineInfo.map(l => l.h)) * (1 + T.lineGap / 100);
-  const totalH = lineInfo.reduce((s, l, i) => s + l.h + (i ? gapOf(l.h) : 0), 0);
-  // Block: lines stacked and centred as a group. Roll: line centres one step apart, line 1 on the centre.
-  let cursor = H / 2 + T.offsetY - totalH / 2;
-  const left0 = W / 2 + T.offsetX - blockW / 2;
-  const M = { W, H, lines: [], units: [], lineStep: step };
-  lineInfo.forEach((L, li) => {
-    let y;
-    if (roll) {
-      y = H / 2 + T.offsetY + li * step - L.h / 2;
-    } else {
-      if (li) cursor += gapOf(L.h);
-      y = cursor;
-      cursor += L.h;
-    }
-    const lx = left0 + (blockW - L.w) * alignF;
-    M.lines.push({ x: lx, y, w: L.w, h: L.h, baseline: y + L.baseline });
-    let palIdx = 0;
-    L.units.forEach((u) => {
-      const st = L.st;
-      const box = boxOn ? styles[unitIndex % styles.length] : null;
-      const padX = boxOn ? T.box.padX : 0, padY = boxOn ? T.box.padY : 0;
-      const baseColor = box && box.text ? box.text : st.color;
-      const palColor = L.pal.length ? L.pal[palIdx++ % L.pal.length] : null;
-      const parts = u.parts.map(p => ({ t: p.t, c: p.c || palColor || baseColor }));
-      const ux = lx + u.x, uy = y + u.y;
-      const unit = {
-        index: unitIndex, line: li, text: parts.map(p => p.t).join(''), parts,
-        x: ux, y: uy, w: u.w, h: u.h, cx: ux + u.w / 2, cy: uy + u.h / 2,
-        baseline: y + L.baseline, tx: ux + padX,
-        lp: L.w > 0 ? (u.x + u.w / 2) / L.w : 0.5,
-        font: st.font, weight: st.weight, size: st.size, tracking: st.tracking, lh: Math.round(st.size * 1.2),
-        padX, padY, box, radius: boxOn ? Math.min(T.box.radius, u.h / 2) : 0, strokeW: T.box.stroke,
-        shape: null, rankIn: 0, rankOut: 0
-      };
-      if (T.reveal.on) {
-        // Reveal shapes sit on the glyphs (cap height), not on the full line box.
-        const cap = st.size * 0.72;
-        const kinds = T.reveal.shape === 'mix' ? ['rect', 'circle', 'pill'] : [T.reveal.shape];
-        const kind = kinds[unitIndex % kinds.length];
-        const tw = Math.max(cap * 0.55, u.w - 2 * padX);
-        const sw = kind === 'circle' ? cap : tw;
-        const sh = cap;
-        const sy = (y + L.baseline - cap / 2) - uy - sh / 2;
-        unit.shape = {
-          kind, w: sw, h: sh, x: (u.w - sw) / 2, y: sy,
-          r: kind === 'circle' || kind === 'pill' ? sh / 2 : Math.round(sh * 0.04),
-          color: revealColors.length ? revealColors[unitIndex % revealColors.length] : '#c4b5fd'
-        };
-      }
-      M.units.push(unit);
-      unitIndex++;
-    });
-  });
-  const n = M.units.length;
-  const rIn = T.unit === 'line' ? M.units.map(u => u.line) : txRanks(n, T.order);
-  const rOut = T.unit === 'line' ? M.units.map(u => u.line) : txRanks(n, T.out.order);
-  if (T.unit === 'line') {
-    const nl = M.lines.length;
-    const lr = txRanks(nl, T.order), lo = txRanks(nl, T.out.order);
-    M.units.forEach((u) => { u.rankIn = lr[u.line]; u.rankOut = lo[u.line]; });
-  } else {
-    M.units.forEach((u, k) => { u.rankIn = rIn[k]; u.rankOut = rOut[k]; });
-  }
-  return M;
-}
-
-/* ---------- studio render ---------- */
-
-let txModel = null, txDom = null, txSig = '';
-
-function txSignature() {
-  return JSON.stringify(state.text) + '|' + state.stageWidth + 'x' + state.stageHeight + '|' + txFontsVersion;
-}
-
-function renderText(time) {
-  const mount = document.getElementById('textMount');
-  const sig = txSignature();
-  if (sig !== txSig || !txDom) {
-    txModel = txLayout(state.text, state.stageWidth, state.stageHeight);
-    txDom = txBuildDom(mount, txModel, state.text);
-    txSig = sig;
-    const n = document.getElementById('txUnitCount');
-    if (n) n.textContent = `${txModel.units.length} ${state.text.unit}${txModel.units.length === 1 ? '' : 's'}`;
-  }
-  txRender(txDom, txModel, state.text, time);
-}
-
-if (document.fonts) document.fonts.addEventListener('loadingdone', () => { txFontsVersion++; });
-
-/* ---------- mode switching ---------- */
-
-const activeDuration = () => (state.studioMode === 'text' ? Math.max(0.1, state.text.duration) : state.animDuration);
-
-function renderActive(time) {
-  if (state.studioMode === 'text') renderText(time);
-  else renderCards(time);
-}
-
-function setStudioMode(mode) {
-  state.studioMode = mode;
-  document.body.classList.toggle('mode-text', mode === 'text');
-  document.querySelectorAll('#modeSwitch button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-  const firstTab = document.querySelector(mode === 'text' ? '.tab-bar.text-only .tab-btn' : '.tab-bar.carousel-only .tab-btn');
-  if (firstTab) firstTab.click();
-  state.currentTime = 0;
-  if (mode === 'text') txRefreshUi();
-  updateCanvasSize();
-  updateTimelineUi();
-  renderActive(0);
-}
-
-/* ---------- presets ---------- */
-
-function applyTextPreset(key) {
-  const p = TEXT_PRESETS[key];
-  if (!p) return;
-  state.text = txDeepMerge(TEXT_DEFAULTS, p.T);
-  state.text.preset = key;
-  txSnapshotBase();
-  if (p.stage) {
-    state.stageWidth = p.stage[0];
-    state.stageHeight = p.stage[1];
-    syncRatioPills();
-    syncInputsFromState();
-  }
-  state.currentTime = 0;
-  state.isPlaying = true;
-  updatePlayBtn();
-  txRefreshUi();
-  updateCanvasSize();
-}
-
-/* ---------- sidebar UI (built from a schema so every control binds to state.text the same way) ---------- */
-
-const txGet = (path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), state.text);
-const txPathIn = (obj, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);
-
-/** Text-mode values a slider double-click resets to: the loaded text preset (TEXT_DEFAULTS for anything added later). */
-let txBase = null;
-function txSnapshotBase() { txBase = JSON.parse(JSON.stringify(state.text)); }
-function txSet(path, v) {
-  const keys = path.split('.');
-  let o = state.text;
-  for (let i = 0; i < keys.length - 1; i++) o = o[keys[i]];
-  o[keys[keys.length - 1]] = v;
-}
-
-const TX_ORDER_OPTS = [['forward', 'Forward'], ['reverse', 'Reverse'], ['center', 'Centre out'], ['edges', 'Edges in'], ['random', 'Random']];
-const TX_ANIM_OPTS = [['pop', 'Pop (scale)'], ['wipe-l', 'Wipe from left'], ['wipe-r', 'Wipe from right'], ['wipe-u', 'Wipe up (from bottom)'], ['wipe-d', 'Wipe down (from top)'],
-  ['fade', 'Fade'], ['slide-l', 'Slide from left'], ['slide-r', 'Slide from right'], ['slide-u', 'Slide from top'], ['slide-d', 'Slide from bottom']];
-const TX_KIND_OPTS = [['rect', 'Rectangle'], ['outline', 'Rectangle outline'], ['pill', 'Pill'], ['pill-outline', 'Pill outline'], ['circle', 'Circle'], ['ring', 'Ring']];
-
-const R = (path, label, min, max, step = 1, extra = {}) => ({ type: 'range', path, label, min, max, step, ...extra });
-
-const TX_UI = {
-  txTabText: [
-    { title: 'Text', fields: [
-      { type: 'textarea', path: 'text', label: 'Text (one line per row)' },
-      { type: 'hint', html: 'Colour part of a line with <b>{#e11d48:word}</b>. Each row gets its own font, size and colour below.' }
-    ] },
-    { title: 'Line styles', custom: 'lines' },
-    { title: 'Add any Google Font', custom: 'customFont' },
-    { title: 'Layout', fields: [
-      { type: 'select', path: 'layout', label: 'Layout', options: [['block', 'Text block'], ['roll', 'List roll (one line active)']] },
-      { type: 'select', path: 'align', label: 'Align', options: [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']] },
-      R('lineGap', 'Line gap (%)', -60, 150),
-      R('offsetX', 'Offset X', -1500, 1500),
-      R('offsetY', 'Offset Y', -1000, 1000)
-    ] },
-    { title: 'Background & length', fields: [
-      { type: 'color', path: 'bg', label: 'Background' },
-      R('duration', 'Duration (s)', 0.5, 30, 0.1)
-    ] }
-  ],
-  txTabAnim: [
-    { title: 'Split & timing', fields: [
-      { type: 'select', path: 'unit', label: 'Animate by', options: [['letter', 'Letter'], ['word', 'Word'], ['line', 'Line']] },
-      { type: 'select', path: 'order', label: 'Order', options: TX_ORDER_OPTS },
-      R('start', 'Start (s)', 0, 10, 0.05),
-      R('stagger', 'Stagger (ms)', 0, 1000, 5),
-      R('unitDur', 'Each unit (ms)', 10, 4000, 10),
-      { type: 'ease', path: 'ease', label: 'Ease' },
-      { type: 'hint', html: '<span id="txUnitCount"></span>' }
-    ] },
-    { title: 'Animate from', fields: [
-      R('from.opacity', 'Opacity (%)', 0, 100),
-      R('from.x', 'Move X', -1500, 1500),
-      R('from.y', 'Move Y', -1500, 1500),
-      R('from.scale', 'Scale (%)', 0, 400),
-      R('from.rotate', 'Rotate', -360, 360),
-      R('from.rotX', 'Flip (rotate X)', -180, 180),
-      R('from.blur', 'Blur', 0, 80),
-      R('from.spread', 'Spread (tracking)', -2000, 2000),
-      R('from.waveY', 'Wave height', -500, 500),
-      R('from.waveRot', 'Wave rotation', -90, 90),
-      R('from.waveFreq', 'Wave frequency', 0, 5, 0.05),
-      R('jitter', 'Rest wobble (°)', 0, 30, 0.5),
-      R('perspective', 'Perspective', 200, 4000, 10),
-      { type: 'check', path: 'mask', label: 'Mask each line (rise from behind)', show: (T) => T.layout !== 'roll' }
-    ] },
-    { title: 'Animate out', fields: [
-      { type: 'check', path: 'out.on', label: 'Animate out' },
-      R('out.start', 'Out start (s)', 0, 30, 0.05, { show: (T) => T.out.on }),
-      R('out.stagger', 'Out stagger (ms)', 0, 1000, 5, { show: (T) => T.out.on }),
-      R('out.unitDur', 'Out each unit (ms)', 10, 4000, 10, { show: (T) => T.out.on }),
-      { type: 'select', path: 'out.order', label: 'Out order', options: TX_ORDER_OPTS, show: (T) => T.out.on },
-      { type: 'ease', path: 'out.ease', label: 'Out ease', show: (T) => T.out.on },
-      R('out.to.opacity', 'To opacity (%)', 0, 100, 1, { show: (T) => T.out.on }),
-      R('out.to.x', 'To X', -1500, 1500, 1, { show: (T) => T.out.on }),
-      R('out.to.y', 'To Y', -1500, 1500, 1, { show: (T) => T.out.on }),
-      R('out.to.scale', 'To scale (%)', 0, 400, 1, { show: (T) => T.out.on }),
-      R('out.to.rotate', 'To rotate', -360, 360, 1, { show: (T) => T.out.on }),
-      R('out.to.rotX', 'To flip (rotate X)', -180, 180, 1, { show: (T) => T.out.on }),
-      R('out.to.blur', 'To blur', 0, 80, 1, { show: (T) => T.out.on })
-    ] }
-  ],
-  txTabStyle: [
-    { title: 'Word boxes / pills', fields: [
-      { type: 'check', path: 'box.on', label: 'Box behind each word / line' },
-      { type: 'hint', html: 'Boxes work with word or line animation.', show: (T) => T.box.on && T.unit === 'letter' },
-      R('box.padX', 'Padding X', 0, 200, 1, { show: (T) => T.box.on }),
-      R('box.padY', 'Padding Y', 0, 120, 1, { show: (T) => T.box.on }),
-      R('box.radius', 'Corner radius', 0, 999, 1, { show: (T) => T.box.on }),
-      R('box.stroke', 'Outline width', 0, 16, 0.5, { show: (T) => T.box.on }),
-      R('box.gap', 'Gap between boxes', 0, 200, 1, { show: (T) => T.box.on })
-    ] },
-    { title: 'Box styles (cycle per word)', custom: 'boxStyles', show: (T) => T.box.on },
-    { title: 'Shapes into letters', fields: [
-      { type: 'check', path: 'reveal.on', label: 'Each unit starts as a shape' },
-      R('reveal.split', 'Shape → letter point (%)', 5, 95, 1, { show: (T) => T.reveal.on }),
-      { type: 'select', path: 'reveal.shape', label: 'Shape', options: [['mix', 'Mix (square, circle, pill)'], ['rect', 'Square'], ['circle', 'Circle'], ['pill', 'Pill']], show: (T) => T.reveal.on },
-      { type: 'text', path: 'reveal.colors', label: 'Shape colours', show: (T) => T.reveal.on }
-    ] },
-    { title: 'List roll', show: (T) => T.layout === 'roll', fields: [
-      R('roll.start', 'Roll start (s)', 0, 10, 0.05),
-      R('roll.step', 'Time per line (s)', 0.1, 5, 0.05),
-      R('roll.hold', 'Hold (%)', 0, 95),
-      { type: 'ease', path: 'roll.ease', label: 'Roll ease' },
-      R('roll.dimOpacity', 'Other lines opacity (%)', 0, 100),
-      { type: 'color', path: 'roll.dimColor', label: 'Other lines colour' },
-      { type: 'color', path: 'roll.activeColor', label: 'Active line colour' }
-    ] }
-  ],
-  txTabShapes: [
-    { title: 'Shapes', custom: 'decor' }
-  ]
-};
-
-function txRow(label, control) {
-  const row = document.createElement('div');
-  row.className = 'form-row';
-  const l = document.createElement('span');
-  l.className = 'form-label';
-  l.textContent = label;
-  row.appendChild(l);
-  row.appendChild(control);
-  return row;
-}
-
-/** One bound control. `onChange` defaults to a re-render; structural lists pass their own. */
-function txControl(f, onChange) {
-  const changed = () => { (onChange || txAfterChange)(f); };
-  const v = f.path ? txGet(f.path) : undefined;
-  let row;
-  if (f.type === 'range') {
-    const g = document.createElement('div');
-    g.className = 'slider-group';
-    const r = document.createElement('input');
-    r.type = 'range'; r.min = f.min; r.max = f.max; r.step = f.step; r.value = v;
-    const n = document.createElement('input');
-    n.type = 'number'; n.className = 'num-input'; n.step = f.step; n.value = v;
-    const set = (x) => { const val = parseFloat(x); if (Number.isNaN(val)) return; txSet(f.path, val); r.value = val; n.value = val; changed(); };
-    r.addEventListener('input', () => set(r.value));
-    n.addEventListener('change', () => set(n.value));
-    r.title = 'Double-click to reset';
-    r.addEventListener('dblclick', () => {
-      const base = txPathIn(txBase, f.path) ?? txPathIn(TEXT_DEFAULTS, f.path);
-      if (typeof base === 'number') set(base);
-    });
-    g.appendChild(r); g.appendChild(n);
-    row = txRow(f.label, g);
-  } else if (f.type === 'select') {
-    const s = document.createElement('select');
-    s.className = 'preset-select';
-    s.style.flex = '1.3';
-    f.options.forEach(([val, lab]) => { const o = document.createElement('option'); o.value = val; o.textContent = lab; s.appendChild(o); });
-    s.value = v;
-    s.addEventListener('change', () => { txSet(f.path, typeof v === 'number' ? Number(s.value) : s.value); changed(); });
-    row = txRow(f.label, s);
-  } else if (f.type === 'check') {
-    const c = document.createElement('input');
-    c.type = 'checkbox'; c.checked = !!v;
-    c.addEventListener('change', () => { txSet(f.path, c.checked); changed(); });
-    row = txRow(f.label, c);
-  } else if (f.type === 'color') {
-    const c = document.createElement('input');
-    c.type = 'color'; c.value = v || '#000000';
-    c.style.cssText = 'width: 40px; height: 26px; border: none; cursor: pointer; border-radius: 4px;';
-    c.addEventListener('input', () => { txSet(f.path, c.value); changed(); });
-    row = txRow(f.label, c);
-  } else if (f.type === 'colorOpt') {
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex;align-items:center;gap:6px;';
-    const on = document.createElement('input'); on.type = 'checkbox'; on.checked = !!v; on.title = 'Use this colour';
-    const c = document.createElement('input'); c.type = 'color'; c.value = v || '#888888';
-    c.style.cssText = 'width: 34px; height: 22px; border: none; cursor: pointer;';
-    const sync = () => { txSet(f.path, on.checked ? c.value : ''); changed(); };
-    on.addEventListener('change', sync); c.addEventListener('input', () => { on.checked = true; sync(); });
-    wrap.appendChild(on); wrap.appendChild(c);
-    row = txRow(f.label, wrap);
-  } else if (f.type === 'text') {
-    const t = document.createElement('input');
-    t.type = 'text'; t.className = 'num-input'; t.value = v; t.style.cssText = 'width: 150px; text-align: left;';
-    t.addEventListener('change', () => { txSet(f.path, t.value); changed(); });
-    row = txRow(f.label, t);
-  } else if (f.type === 'textarea') {
-    row = document.createElement('div');
-    const l = document.createElement('div'); l.className = 'form-label'; l.textContent = f.label; l.style.marginBottom = '6px';
-    const t = document.createElement('textarea');
-    t.className = 'tx-textarea'; t.rows = Math.min(8, Math.max(3, String(v).split('\n').length + 1)); t.value = v;
-    t.addEventListener('input', () => { txSet(f.path, t.value); txSyncLineStyles(); txAfterChange(f); txRenderCustom('lines'); });
-    row.appendChild(l); row.appendChild(t);
-  } else if (f.type === 'ease') {
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex;flex-direction:column;gap:4px;flex:1 1 0;min-width:0;max-width:200px;';
-    const s = document.createElement('select');
-    s.className = 'preset-select';
-    const custom = document.createElement('option'); custom.value = ''; custom.textContent = 'Custom'; s.appendChild(custom);
-    Object.entries(TX_EASES).forEach(([k, e]) => { const o = document.createElement('option'); o.value = k; o.textContent = e.name; s.appendChild(o); });
-    const nums = document.createElement('div');
-    nums.className = 'tx-ease-nums';
-    nums.style.cssText = 'display:flex;gap:3px;width:100%;';
-    const inputs = [0, 1, 2, 3].map((k) => {
-      const n = document.createElement('input');
-      n.type = 'number'; n.step = '0.01'; n.className = 'num-input'; n.style.cssText = 'flex:1 1 0;min-width:0;width:0;padding:4px 3px;font-size:11px;text-align:center;';
-      n.addEventListener('change', () => { const e = [...txGet(f.path)]; e[k] = parseFloat(n.value) || 0; if (k === 0 || k === 2) e[k] = clamp(e[k], 0, 1); txSet(f.path, e); syncE(); changed(); });
-      nums.appendChild(n);
-      return n;
-    });
-    const syncE = () => {
-      const e = txGet(f.path);
-      inputs.forEach((n, k) => { n.value = e[k]; });
-      const hit = Object.entries(TX_EASES).find(([, x]) => x.e.every((q, k) => Math.abs(q - e[k]) < 1e-6));
-      s.value = hit ? hit[0] : '';
-    };
-    s.addEventListener('change', () => { if (!s.value) return; txSet(f.path, [...TX_EASES[s.value].e]); syncE(); changed(); });
-    syncE();
-    wrap.appendChild(s); wrap.appendChild(nums);
-    row = txRow(f.label, wrap);
-  } else if (f.type === 'hint') {
-    row = document.createElement('p');
-    row.className = 'hint';
-    row.innerHTML = f.html;
-  }
-  if (f.show) row.dataset.txShow = '1';
-  row._txField = f;
-  return row;
-}
-
-function txAfterChange() {
-  txRefreshVisibility();
-  updateCanvasSize();
-  if (!state.isPlaying) renderText(state.currentTime);
-  updateTimelineUi();
-}
-
-function txRefreshVisibility() {
-  document.querySelectorAll('[data-tx-show]').forEach((el) => {
-    const f = el._txField;
-    el.style.display = f && f.show && !f.show(state.text) ? 'none' : '';
-  });
-}
-
-/** Keep one style per text line (new lines copy the last style). */
-function txSyncLineStyles() {
-  const T = state.text;
-  const n = String(T.text).split('\n').length;
-  if (!T.lines.length) T.lines.push(txLine({}));
-  while (T.lines.length < n) T.lines.push(txClone(T.lines[T.lines.length - 1]));
-}
-
-const TX_CUSTOM = {
-  lines(host) {
-    txSyncLineStyles();
-    const T = state.text;
-    const texts = String(T.text).split('\n');
-    texts.forEach((txt, i) => {
-      const block = document.createElement('div');
-      block.className = 'tx-card';
-      const head = document.createElement('div');
-      head.className = 'tx-card-head';
-      head.textContent = `Line ${i + 1}: ${txParseMarkup(txt).map(p => p.t).join('').slice(0, 28) || '(empty)'}`;
-      block.appendChild(head);
-      const fonts = txFontList();
-      const fontOpts = [...fonts.map(f => [f, f]), ...TX_SYSTEM_FONTS.map(f => [f, `${f} (system)`])];
-      if (!fontOpts.some(([f]) => f === T.lines[i].font)) fontOpts.unshift([T.lines[i].font, T.lines[i].font]);
-      [
-        { type: 'select', path: `lines.${i}.font`, label: 'Font', options: fontOpts },
-        { type: 'select', path: `lines.${i}.weight`, label: 'Weight', options: TX_WEIGHTS.map(([w, n]) => [w, `${w} ${n}`]) },
-        R(`lines.${i}.size`, 'Size', 8, 600),
-        { type: 'color', path: `lines.${i}.color`, label: 'Colour' },
-        R(`lines.${i}.tracking`, 'Tracking', -150, 400),
-        { type: 'text', path: `lines.${i}.palette`, label: 'Colour cycle' }
-      ].forEach(f => block.appendChild(txControl(f)));
-      host.appendChild(block);
-    });
-    const hint = document.createElement('p');
-    hint.className = 'hint';
-    hint.textContent = 'Colour cycle: comma-separated colours applied letter by letter (or word by word) on that line, e.g. #ef4444, #3b82f6.';
-    host.appendChild(hint);
-  },
-  customFont(host) {
-    const row = document.createElement('div');
-    row.className = 'form-row';
-    const input = document.createElement('input');
-    input.type = 'text'; input.className = 'num-input'; input.placeholder = 'e.g. Lexend Giga'; input.style.cssText = 'flex:1;text-align:left;';
-    const btn = document.createElement('button');
-    btn.className = 'btn btn-sm'; btn.textContent = 'Add font';
-    btn.addEventListener('click', () => {
-      const name = input.value.trim().replace(/\s+/g, ' ');
-      if (!name) return;
-      state.textCustomFonts = [...new Set([...(state.textCustomFonts || []), name])];
-      txEnsureFont(name, 400);
-      txRenderCustom('lines');
-      showToast(`Added "${name}" to the font list (loaded from Google Fonts).`);
-      input.value = '';
-    });
-    row.appendChild(input); row.appendChild(btn);
-    host.appendChild(row);
-    const hint = document.createElement('p');
-    hint.className = 'hint';
-    hint.innerHTML = 'Type the exact family name from <b>fonts.google.com</b>. For the After Effects export, install the same fonts on your Mac.';
-    host.appendChild(hint);
-  },
-  boxStyles(host) {
-    const T = state.text;
-    T.box.styles.forEach((s, i) => {
-      const block = document.createElement('div');
-      block.className = 'tx-card';
-      const head = document.createElement('div');
-      head.className = 'tx-card-head';
-      head.innerHTML = `<span>Style ${i + 1}</span>`;
-      const del = document.createElement('button');
-      del.className = 'btn btn-sm'; del.textContent = 'Remove';
-      del.addEventListener('click', () => { if (T.box.styles.length > 1) { T.box.styles.splice(i, 1); txRenderCustom('boxStyles'); txAfterChange(); } });
-      head.appendChild(del);
-      block.appendChild(head);
-      [
-        { type: 'colorOpt', path: `box.styles.${i}.fill`, label: 'Fill' },
-        { type: 'colorOpt', path: `box.styles.${i}.stroke`, label: 'Outline' },
-        { type: 'colorOpt', path: `box.styles.${i}.text`, label: 'Text colour' }
-      ].forEach(f => block.appendChild(txControl(f)));
-      host.appendChild(block);
-    });
-    const add = document.createElement('button');
-    add.className = 'btn btn-sm'; add.textContent = '+ Add style';
-    add.addEventListener('click', () => { T.box.styles.push(txClone(T.box.styles[T.box.styles.length - 1])); txRenderCustom('boxStyles'); txAfterChange(); });
-    host.appendChild(add);
-  },
-  decor(host) {
-    const T = state.text;
-    const bar = document.createElement('div');
-    bar.style.cssText = 'display:flex;gap:6px;margin-bottom:10px;';
-    const add = document.createElement('button');
-    add.className = 'btn btn-sm btn-primary'; add.textContent = '+ Add shape';
-    add.addEventListener('click', () => { T.decor.push(txDecor({ delay: Math.min(T.duration - 0.5, 0.2 + T.decor.length * 0.1) })); txRenderCustom('decor'); txAfterChange(); });
-    const clr = document.createElement('button');
-    clr.className = 'btn btn-sm'; clr.textContent = 'Clear all';
-    clr.addEventListener('click', () => { T.decor = []; txRenderCustom('decor'); txAfterChange(); });
-    bar.appendChild(add); bar.appendChild(clr);
-    host.appendChild(bar);
-    if (!T.decor.length) {
-      const p = document.createElement('p'); p.className = 'hint';
-      p.textContent = 'Shapes are coloured blocks, pills and rings that animate around the text (behind it, or in front with "In front").';
-      host.appendChild(p);
-    }
-    T.decor.forEach((D, i) => {
-      const block = document.createElement('details');
-      block.className = 'tx-card';
-      block.open = T.decor.length <= 3;
-      const sum = document.createElement('summary');
-      sum.className = 'tx-card-head';
-      sum.innerHTML = `<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${D.color};margin-right:6px"></i>Shape ${i + 1} · ${D.kind}</span>`;
-      const del = document.createElement('button');
-      del.className = 'btn btn-sm'; del.textContent = 'Remove';
-      del.addEventListener('click', (e) => { e.preventDefault(); T.decor.splice(i, 1); txRenderCustom('decor'); txAfterChange(); });
-      sum.appendChild(del);
-      block.appendChild(sum);
-      [
-        { type: 'select', path: `decor.${i}.kind`, label: 'Kind', options: TX_KIND_OPTS },
-        { type: 'color', path: `decor.${i}.color`, label: 'Colour' },
-        R(`decor.${i}.x`, 'X (from centre)', -2000, 2000),
-        R(`decor.${i}.y`, 'Y (from centre)', -2000, 2000),
-        R(`decor.${i}.w`, 'Width', 2, 2400),
-        R(`decor.${i}.h`, 'Height', 2, 2400),
-        R(`decor.${i}.radius`, 'Corner radius', 0, 400),
-        R(`decor.${i}.stroke`, 'Outline width', 0, 30, 0.5),
-        R(`decor.${i}.rot`, 'Rotation', -180, 180),
-        R(`decor.${i}.opacity`, 'Opacity (%)', 0, 100),
-        { type: 'check', path: `decor.${i}.front`, label: 'In front of text' },
-        { type: 'select', path: `decor.${i}.anim`, label: 'Animation', options: TX_ANIM_OPTS },
-        R(`decor.${i}.delay`, 'Delay (s)', 0, 30, 0.05),
-        R(`decor.${i}.dur`, 'Duration (s)', 0.05, 10, 0.05),
-        { type: 'ease', path: `decor.${i}.ease`, label: 'Ease' },
-        R(`decor.${i}.outAt`, 'Animate out at (s, 0 = never)', 0, 30, 0.05),
-        R(`decor.${i}.dist`, 'Slide distance', 0, 2000),
-        R(`decor.${i}.driftX`, 'Drift X (px/s)', -500, 500),
-        R(`decor.${i}.driftY`, 'Drift Y (px/s)', -500, 500)
-      ].forEach(f => block.appendChild(txControl(f, () => { txAfterChange(); sum.querySelector('i').style.background = D.color; })));
-      host.appendChild(block);
-    });
-  }
-};
-
-function txRenderCustom(kind) {
-  document.querySelectorAll(`[data-tx-custom="${kind}"]`).forEach((host) => {
-    host.innerHTML = '';
-    TX_CUSTOM[kind](host);
-  });
-  txRefreshVisibility();
-}
-
-/** Rebuild the whole text sidebar from state.text (after a preset or mode switch). */
-function txRefreshUi() {
-  txSyncLineStyles();
-  Object.entries(TX_UI).forEach(([tabId, sections]) => {
-    const tab = document.getElementById(tabId);
-    if (!tab) return;
-    tab.innerHTML = '';
-    sections.forEach((sec) => {
-      const box = document.createElement('div');
-      box.className = 'control-section';
-      if (sec.show) { box.dataset.txShow = '1'; box._txField = sec; }
-      const title = document.createElement('div');
-      title.className = 'section-title';
-      title.textContent = sec.title;
-      box.appendChild(title);
-      if (sec.custom) {
-        const host = document.createElement('div');
-        host.dataset.txCustom = sec.custom;
-        box.appendChild(host);
-        TX_CUSTOM[sec.custom](host);
-      } else {
-        sec.fields.forEach(f => box.appendChild(txControl(f)));
-      }
-      tab.appendChild(box);
-    });
-  });
-  const sel = document.getElementById('txPresetSelect');
-  if (sel && state.text.preset) sel.value = state.text.preset;
-  txRefreshVisibility();
-}
-
-/* ---------- standalone HTML export (text mode) ---------- */
-
-const TX_ENGINE_FNS = () => [txClamp01, txBez, txRand, txHexRgb, txMixRgb, txUnitPose, txRoll, txDecorPose, txDecorOrigin, txBuildDom, txRender];
-
-function txGoogleFontsUsed(M) {
-  const fams = new Map();
-  M.units.forEach((u) => {
-    if (txIsSystemFont(u.font)) return;
-    if (!fams.has(u.font)) fams.set(u.font, new Set());
-    fams.get(u.font).add(u.weight);
-  });
-  return fams;
-}
-
-async function generateTextHtml() {
-  const T = state.text;
-  const M = txLayout(T, state.stageWidth, state.stageHeight);
-  const fams = txGoogleFontsUsed(M);
-  const links = [...fams.entries()].map(([f, ws]) =>
-    `<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=${encodeURIComponent(f).replace(/%20/g, '+')}:${[...ws].sort().join(',')}&display=swap">`).join('\n');
-  const engine = TX_ENGINE_FNS().map(fn => fn.toString()).join('\n\n');
-  const bg = state.transparentBg ? 'transparent' : T.bg;
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kinetic Text</title>
-${links}
-<style>
-  html, body { margin: 0; height: 100%; background: ${state.transparentBg ? 'transparent' : '#000'}; overflow: hidden; }
-  #stage { position: absolute; left: 50%; top: 50%; width: ${M.W}px; height: ${M.H}px; background: ${bg}; overflow: hidden; transform-origin: 50% 50%; }
-</style>
-</head>
-<body>
-<div id="stage"><div id="mount"></div></div>
-<script>
-// Kinetic text exported from Carousel Motion Studio (text mode). Layout was measured in the studio;
-// the same engine functions draw every frame, so this file plays exactly like the preview.
-// Seek from capture tools with window.seekText(seconds).
-${engine}
-
-var M = ${JSON.stringify(M).replace(/</g, '\\u003c')};
-var T = ${JSON.stringify(T).replace(/</g, '\\u003c')};
-var stage = document.getElementById('stage');
-function fit() { var s = Math.min(window.innerWidth / M.W, window.innerHeight / M.H); stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')'; }
-window.addEventListener('resize', fit); fit();
-var R = null, t0 = null, seekT = null;
-window.seekText = function (t) { seekT = t; if (R) txRender(R, M, T, t); };
-function frame(now) {
-  if (t0 === null) t0 = now;
-  var t = seekT !== null ? seekT : ((now - t0) / 1000) % T.duration;
-  txRender(R, M, T, t);
-  requestAnimationFrame(frame);
-}
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
-  R = txBuildDom(document.getElementById('mount'), M, T);
-  requestAnimationFrame(frame);
-});
-<\/script>
-</body>
-</html>`;
-}
-
-/* =========================================================================
-   TEXT MODE — AFTER EFFECTS EXPORT (controller-driven rig)
-   =========================================================================
- * One "Text Controller" null holds every text-animation setting as a control. Each unit (letter, word or
- * line) is its own text layer placed exactly where the browser laid it out:
- *   Pivot null  : position (+ animated offset, roll) and Z rotation
- *   Body null   : X rotation (flip) and scale — like the CSS transform on the unit element
- *   Text / Box / Shape : opacity, blur, colour (the reveal shape also scales around its own centre)
- * so every layer turns on one axis only (AE's Euler order never matters). Expressions are a port of
- * txUnitPose(); timing lives in eased keys on "In Progress (%)" / "Out Progress (%)" / "Roll (lines)".
- */
-
-const AE_TEXT_CTRL = 'Text Controller';
-
-function aeTextControllerSpec(T, M) {
-  const pct = (v) => v * 1;
-  const prog = (dur, ease) => aeKeysFromSegments([{ t: 0, v: 0, ease }, { t: Math.max(0.001, dur / 1000), v: 100 }], (v) => v);
-  const c = [
-    { name: 'Start (s)', value: T.start },
-    { name: 'Stagger (ms)', value: T.stagger },
-    { name: 'In Progress (%)', value: 0, keys: prog(T.unitDur, T.ease) },
-    { name: 'From Opacity (%)', value: T.from.opacity },
-    { name: 'From X', value: T.from.x },
-    { name: 'From Y', value: T.from.y },
-    { name: 'From Scale (%)', value: T.from.scale },
-    { name: 'From Rotation', value: T.from.rotate },
-    { name: 'From Flip X', value: T.from.rotX },
-    { name: 'From Blur', value: T.from.blur },
-    { name: 'Spread', value: T.from.spread },
-    { name: 'Wave Height', value: T.from.waveY },
-    { name: 'Wave Rotation', value: T.from.waveRot },
-    { name: 'Wave Frequency', value: T.from.waveFreq },
-    { name: 'Rest Wobble', value: T.jitter },
-    { name: 'Perspective', value: T.perspective }
-  ];
-  if (T.out.on) {
-    c.push(
-      { name: 'Out Start (s)', value: T.out.start },
-      { name: 'Out Stagger (ms)', value: T.out.stagger },
-      { name: 'Out Progress (%)', value: 0, keys: prog(T.out.unitDur, T.out.ease) },
-      { name: 'To Opacity (%)', value: T.out.to.opacity },
-      { name: 'To X', value: T.out.to.x },
-      { name: 'To Y', value: T.out.to.y },
-      { name: 'To Scale (%)', value: T.out.to.scale },
-      { name: 'To Rotation', value: T.out.to.rotate },
-      { name: 'To Flip X', value: T.out.to.rotX },
-      { name: 'To Blur', value: T.out.to.blur }
-    );
-  }
-  if (T.reveal.on) c.push({ name: 'Shape Split (%)', value: T.reveal.split });
-  if (T.layout === 'roll') {
-    const n = M.lines.length, R = T.roll, step = Math.max(0.05, R.step), hold = Math.min(0.95, Math.max(0, R.hold / 100));
-    const segs = [];
-    for (let k = 0; k < n - 1; k++) {
-      const t0 = R.start + k * step;
-      if (hold > 0) {
-        segs.push({ t: t0, v: k, ease: [0, 0, 1, 1] });
-        segs.push({ t: t0 + hold * step, v: k, ease: R.ease });
-      } else {
-        segs.push({ t: t0, v: k, ease: R.ease });
-      }
-    }
-    segs.push({ t: R.start + (n - 1) * step, v: n - 1 });
-    c.push(
-      { name: 'Roll (lines)', value: 0, keys: n > 1 ? aeKeysFromSegments(segs.map(s => ({ ...s, t: Math.max(0, s.t) })), (v) => v) : null },
-      { name: 'Line Step', value: aeRound(M.lineStep, 3) },
-      { name: 'Dim Opacity (%)', value: R.dimOpacity },
-      { name: 'Dim Color', kind: 'color', value: aeRgb(R.dimColor) },
-      { name: 'Active Color', kind: 'color', value: aeRgb(R.activeColor) }
-    );
-  }
-  if (!state.transparentBg) c.push({ name: 'Background', kind: 'color', value: aeRgb(T.bg) });
-  return c.map(x => ({ kind: 'slider', keys: null, ...x, value: x.kind === 'color' ? x.value : pct(x.value) }));
-}
-
-/** Expression maths shared by every unit layer (ES5, last line of each expression is its result). */
-function aeTextExpressionLib(T) {
-  const L = [
-    `var C = comp("%MAIN%").layer("${AE_TEXT_CTRL}");`,
-    'function v(n) { return C.effect(n)(1).value; }',
-    'function clamp01(a) { return a < 0 ? 0 : (a > 1 ? 1 : a); }',
-    'function rand(i, k) { var r = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return r - Math.floor(r); }',
-    'var U = %UNIT%;',
-    'function uv(n) { return U.effect(n)(1).value; }',
-    'var idx = uv("Unit #"), lp = uv("Line Pos"), ln = uv("Line #");',
-    'var p = C.effect("In Progress (%)")(1).valueAtTime(time - (v("Start (s)") + uv("Order In") * v("Stagger (ms)") / 1000)) / 100;',
-    'var k = 1 - p, ph = 2 * Math.PI * v("Wave Frequency") * lp, jit = v("Rest Wobble") * (rand(idx, 7) * 2 - 1);',
-    'var X = (v("From X") + v("Spread") * (lp - 0.5) * 2) * k;',
-    'var Y = (v("From Y") + v("Wave Height") * Math.sin(ph)) * k;',
-    'var S = 100 + (v("From Scale (%)") - 100) * k;',
-    'var RZ = jit + (v("From Rotation") + v("Wave Rotation") * Math.cos(ph) - jit) * k;',
-    'var RX = v("From Flip X") * k;',
-    'var OP = 100 + (v("From Opacity (%)") - 100) * k;',
-    'var BL = v("From Blur") * k;',
-    'var GL = 1, SH = 0, TI = 0, RA = 1;'
-  ];
-  if (T.reveal.on) {
-    L.push(
-      'var sa = Math.min(0.95, Math.max(0.05, v("Shape Split (%)") / 100)), g = clamp01((p - sa) / (1 - sa));',
-      'SH = p < sa ? clamp01(p / sa) : 1 - g; GL = g; TI = 1 - g;'
-    );
-  }
-  if (T.out.on) {
-    L.push(
-      'var q = C.effect("Out Progress (%)")(1).valueAtTime(time - (v("Out Start (s)") + uv("Order Out") * v("Out Stagger (ms)") / 1000)) / 100;',
-      'X += v("To X") * q; Y += v("To Y") * q; S += (v("To Scale (%)") - 100) * q; RZ += (v("To Rotation") - jit) * q;',
-      'RX += v("To Flip X") * q; OP += (v("To Opacity (%)") - 100) * q; BL += v("To Blur") * q; SH = SH * (1 - q);'
-    );
-  }
-  L.push('OP = OP < 0 ? 0 : (OP > 100 ? 100 : OP); if (BL < 0) { BL = 0; }');
-  if (T.layout === 'roll') {
-    L.push(
-      'var roll = v("Roll (lines)");',
-      'Y -= roll * v("Line Step");',
-      'RA = clamp01(1 - Math.abs(ln - roll));',
-      'var dimO = v("Dim Opacity (%)") / 100; OP = OP * (dimO + (1 - dimO) * RA);'
-    );
-  }
-  return L.join('\n');
-}
-
-/** Result lines per property. */
-function aeTextResults(T) {
-  const ctl = `Controls: ${AE_TEXT_CTRL} (all controls). This unit: Unit #, Order In/Out, Line #, Line Pos on its Pivot.`;
-  const r = {
-    pivotPos: { head: `// Unit position: its layout spot plus the animated offset. ${ctl}`, ret: 'add(value, [X, Y, 0])' },
-    pivotRot: { head: `// Unit rotation (from, wave, wobble). ${ctl}`, ret: '%KZ% * RZ' },
-    flip: { head: `// Unit flip (rotate X). ${ctl}`, ret: '%KX% * RX' },
-    scale: { head: `// Unit scale. ${ctl}`, ret: '[S, S, 100]' },
-    textOpacity: { head: `// Letter opacity. ${ctl}`, ret: 'OP * GL' },
-    boxOpacity: { head: `// Box opacity. ${ctl}`, ret: 'OP' },
-    blur: { head: `// Unit blur. ${ctl}`, ret: 'BL * 2' },
-    shapeScale: { head: `// Reveal shape grows, then hands over to the letter. ${ctl}`, ret: '[SH * 100, SH * 100, 100]' },
-    shapeOpacity: { head: `// Reveal shape visibility. ${ctl}`, ret: 'SH > 0.0005 ? OP : 0' }
-  };
-  if (T.layout === 'roll') {
-    r.textColor = { head: `// Active line colour. ${ctl}`, ret: 'text.sourceText.style.setFillColor(linear(RA, 0, 1, C.effect("Dim Color")(1).value, C.effect("Active Color")(1).value))' };
-  } else if (T.reveal.on) {
-    r.textColor = { head: `// Letter takes the shape colour while it appears. ${ctl}`, ret: 'text.sourceText.style.setFillColor(linear(TI, 0, 1, %BASE%, %SHAPE%))' };
-  }
-  return r;
-}
-
-/** Where the studio draws a unit's centre and top-left corner at time t (canvas px). */
-function txExpectedPoints(M, T, u, t) {
-  const o = txUnitPose(u, T, t);
-  const roll = T.layout === 'roll' ? txRoll(T, M.lines.length, t) * M.lineStep : 0;
-  const cx = u.cx + o.x, cy = u.cy + o.y - roll;
-  let m = M4.translate(cx, cy, 0);
-  m = M4.mul(m, M4.rotZ(o.r));
-  m = M4.mul(m, M4.rotX(o.rx));
-  m = M4.mul(m, M4.scale(o.s / 100, o.s / 100, 1));
-  const P = T.perspective;
-  const proj = (pt) => {
-    const w = M4.apply(m, pt);
-    const k = P / (P - w[2]);
-    return [M.W / 2 + (w[0] - M.W / 2) * k, M.H / 2 + (w[1] - M.H / 2) * k, w[2] / P];
-  };
-  let op = o.op;
-  if (T.layout === 'roll') {
-    const r = txRoll(T, M.lines.length, t);
-    const a = txClamp01(1 - Math.abs(u.line - r));
-    op = op * (T.roll.dimOpacity / 100 + (1 - T.roll.dimOpacity / 100) * a);
-  }
-  return { center: proj([0, 0, 0]), corner: proj([-u.w / 2, -u.h / 2, 0]), op: op * o.glyph };
-}
-
-function buildTextAeData(fps, checkCount = 16) {
-  const T = state.text;
-  const W = state.stageWidth, H = state.stageHeight;
-  const M = txLayout(T, W, H);
-  const F = Math.max(1, Math.round(Math.max(0.1, T.duration) * fps));
-  const warn = [];
-  const pad = Math.max(2, String(M.units.length).length);
-  const unitName = (i) => `U${String(i + 1).padStart(pad, '0')}`;
-  const safe = (s) => s.replace(/[\r\n"\\]/g, ' ').slice(0, 24);
-
-  const units = M.units.map((u, i) => ({
-    name: unitName(i), label: safe(u.text),
-    text: u.text, parts: u.parts.map(p => ({ t: p.t, c: aeRgb(p.c) })),
-    font: u.font, weight: u.weight, size: u.size, tracking: u.tracking,
-    cx: aeRound(u.cx, 3), cy: aeRound(u.cy, 3),
-    ax: aeRound(u.cx - u.tx, 3), ay: aeRound(u.cy - u.baseline, 3),
-    w: aeRound(u.w, 3), h: aeRound(u.h, 3),
-    line: u.line, lp: aeRound(u.lp, 6), rankIn: aeRound(u.rankIn, 4), rankOut: aeRound(u.rankOut, 4), index: u.index,
-    box: u.box ? { fill: u.box.fill ? aeRgb(u.box.fill) : null, stroke: u.box.stroke ? aeRgb(u.box.stroke) : null, sw: u.strokeW, r: aeRound(u.radius, 3) } : null,
-    shape: u.shape ? {
-      kind: u.shape.kind, w: aeRound(u.shape.w, 3), h: aeRound(u.shape.h, 3), r: aeRound(u.shape.r, 3),
-      dx: aeRound(u.shape.x + u.shape.w / 2 - u.w / 2, 3), dy: aeRound(u.shape.y + u.shape.h / 2 - u.h / 2, 3),
-      color: aeRgb(u.shape.color)
-    } : null
-  }));
-
-  const decor = T.decor.map((D, i) => {
-    const o = txDecorOrigin(D.anim);
-    const dur = Math.max(0.001, D.dur);
-    const segs = [{ t: D.delay, v: 0, ease: D.ease }, { t: D.delay + dur, v: 100, ease: D.ease }];
-    if (D.outAt > 0) {
-      const outStart = Math.max(D.outAt, D.delay + dur);
-      if (outStart > D.delay + dur + 1e-6) segs.push({ t: outStart, v: 100, ease: D.ease });
-      segs.push({ t: outStart + dur, v: 0 });
-    }
-    return {
-      name: `Shape ${String(i + 1).padStart(2, '0')} (${D.kind})`, kind: D.kind, color: aeRgb(D.color),
-      w: D.w, h: D.h, radius: D.radius, stroke: D.stroke, rot: D.rot, opacity: D.opacity, front: !!D.front, anim: D.anim,
-      ax: aeRound((o[0] - 0.5) * D.w, 3), ay: aeRound((o[1] - 0.5) * D.h, 3),
-      px: aeRound(W / 2 + D.x + (o[0] - 0.5) * D.w, 3), py: aeRound(H / 2 + D.y + (o[1] - 0.5) * D.h, 3),
-      dist: D.dist, driftX: D.driftX, driftY: D.driftY,
-      keys: aeKeysFromSegments(segs.map(s => ({ ...s, t: aeRound(s.t, 6) })), (v) => v)
-    };
-  });
-
-  // Fonts the AE project needs (family + weight), with a link for each Google font.
-  const fontMap = new Map();
-  M.units.forEach(u => fontMap.set(`${u.font}|${u.weight}`, { family: u.font, weight: u.weight, google: !txIsSystemFont(u.font) }));
-
-  // Position checks for the in-AE verification (front-most visible units, a few moments).
-  const checks = [];
-  const frames = [Math.floor(F * 0.25), Math.floor(F * 0.5), Math.floor(F * 0.8), F - 1].filter((f, k, a) => f >= 0 && a.indexOf(f) === k);
-  const per = Math.max(1, Math.ceil(checkCount / frames.length));
-  frames.forEach((f) => {
-    const t = f / fps;
-    let n = 0;
-    M.units.forEach((u, i) => {
-      if (n >= per || checks.length >= checkCount) return;
-      const e = txExpectedPoints(M, T, u, t);
-      if (e.op < 5 || e.corner[2] > 0.7) return;
-      const U = units[i];
-      checks.push({ layer: `${U.name} ${U.label}`, pt: [aeRound(U.ax - U.w / 2, 3), aeRound(U.ay - U.h / 2, 3), 0], f, e: [aeRound(e.corner[0], 2), aeRound(e.corner[1], 2)] });
-      n++;
-    });
-  });
-
-  if (T.box.on && T.unit === 'letter') warn.push('Boxes are skipped for letter-by-letter animation (as in the studio).');
-  return {
-    data: {
-      name: `Kinetic Text - ${(TEXT_PRESETS[T.preset] || { name: 'Custom' }).name.split(' (')[0]}`,
-      fps, dur: aeRound(F / fps, 6), W, H,
-      bg: aeRgb(T.bg), transparent: !!state.transparentBg,
-      mask: !!T.mask && T.layout !== 'roll',
-      lines: M.lines.map(l => ({ y: aeRound(l.y, 3), h: aeRound(l.h, 3) })),
-      ctrl: aeTextControllerSpec(T, M),
-      lib: aeTextExpressionLib(T),
-      results: aeTextResults(T),
-      units, decor,
-      fonts: [...fontMap.values()],
-      checks, warn
-    },
-    model: M
-  };
-}
-
-/** Helpers shared by the text build script (ES3). Expects DATA, FPS, LOG, WARN, KEYS, EXPRS and K in scope. */
-const AE_TEXT_JSX_RUNTIME = String.raw`// Kinetic Text (Carousel Motion Studio, text mode) -> After Effects build script
-// HOW TO RUN: install the fonts listed in the summary (Google Fonts), then in After Effects:
-// File > Scripts > Run Script File... and pick this file. It adds a folder to the open project and opens the comp.
-// Everything is driven from the "Text Controller" null at the top of the comp.
-(function kineticTextBuild() {
-  var DATA = __TEXT_DATA__;
-  var FPS = DATA.fps;
-  var CTRL = 'Text Controller';
-  var LOG = [], WARN = DATA.warn.slice(0), KEYS = 0, EXPRS = 0;
-  var K = { x: -1, y: -1, z: 1 };
-  var MAIN = DATA.name;
-  var DS_BLUR = 'ADBE Gaussian Blur 2';
-  var MISSING_FONTS = [];
-
-  function prop(group, name) {
-    var p = group.property(name);
-    if (!p) { throw new Error('After Effects has no property "' + name + '" on ' + group.name); }
-    return p;
-  }
-  function xf(layer) { return layer.property('ADBE Transform Group'); }
-  function setExpr(p, text) { p.expression = text; EXPRS++; }
-  function q(s) { return String(s).split('\\').join('\\\\').split('"').join('\\"'); }
-  function ctrlRef() { return 'comp("' + q(MAIN) + '").layer("' + CTRL + '")'; }
-  function rgbText(c) { return '[' + c[0] + ', ' + c[1] + ', ' + c[2] + ', 1]'; }
-
-  function setEaseSafe(p, k, inE, outE) {
-    var n, a, b, j;
-    for (n = 1; n <= 4; n++) {
-      a = []; b = [];
-      for (j = 0; j < n; j++) { a.push(new KeyframeEase(inE[0], inE[1])); b.push(new KeyframeEase(outE[0], outE[1])); }
-      try { p.setTemporalEaseAtKey(k, a, b); return; } catch (e) { }
-    }
-    WARN.push('Ease left at default on ' + p.name + ' key ' + k);
-  }
-  function clampInfl(e) { return [e[0], Math.max(0.1, Math.min(100, e[1]))]; }
-  /** Keys with exact eases (bezier) or HOLD, as the studio's speed curve. */
-  function writeKeys(p, keys, isColor) {
-    var times = [], vals = [], k, key, idx;
-    var LIN = KeyframeInterpolationType.LINEAR, BEZ = KeyframeInterpolationType.BEZIER, HOLD = KeyframeInterpolationType.HOLD;
-    for (k = 0; k < keys.length; k++) { times.push(keys[k].t); vals.push(isColor ? [keys[k].v[0], keys[k].v[1], keys[k].v[2], 1] : keys[k].v); }
-    p.setValuesAtTimes(times, vals);
-    KEYS += keys.length;
-    for (k = 0; k < keys.length; k++) {
-      key = keys[k];
-      idx = p.nearestKeyIndex(key.t);
-      var inT = key.i ? BEZ : LIN;
-      var outT = key.o === 'H' ? HOLD : (key.o ? BEZ : LIN);
-      if (inT === BEZ || outT === BEZ) {
-        p.setInterpolationTypeAtKey(idx, BEZ, BEZ);
-        setEaseSafe(p, idx, clampInfl(key.i || [0, 16.666667]), clampInfl((key.o && key.o !== 'H') ? key.o : [0, 16.666667]));
-      }
-      p.setInterpolationTypeAtKey(idx, inT, outT);
-    }
-  }
-  function resetXf(layer, keepAnchor) {
-    var t = xf(layer);
-    if (!keepAnchor) { prop(t, 'ADBE Anchor Point').setValue([0, 0, 0]); }
-    prop(t, 'ADBE Position').setValue([0, 0, 0]);
-    prop(t, 'ADBE Scale').setValue([100, 100, 100]);
-    prop(t, 'ADBE Orientation').setValue([0, 0, 0]);
-    prop(t, 'ADBE Rotate X').setValue(0);
-    prop(t, 'ADBE Rotate Y').setValue(0);
-    prop(t, 'ADBE Rotate Z').setValue(0);
-  }
-  function probeAxis(a, b, axis, pt) {
-    var t = xf(a);
-    prop(t, 'ADBE Rotate X').setValue(0);
-    prop(t, 'ADBE Rotate Y').setValue(0);
-    prop(t, 'ADBE Rotate Z').setValue(0);
-    prop(t, 'ADBE Rotate ' + axis).setValue(90);
-    var bp = prop(xf(b), 'ADBE Position');
-    bp.expression = '// calibration probe\nthisComp.layer("CAL_A").toWorld([' + pt.join(',') + '])';
-    return bp.valueAtTime(0, false);
-  }
-  /** Measure AE's rotation direction per axis with toWorld(), so CSS angles map exactly. */
-  function calibrate() {
-    var c = app.project.items.addComp('_text_calibration', 200, 200, 1, 1, 30);
-    try {
-      var a = c.layers.addNull(); a.name = 'CAL_A'; a.threeDLayer = true; resetXf(a, false);
-      var b = c.layers.addNull(); b.name = 'CAL_B'; b.threeDLayer = true; resetXf(b, false);
-      var sy = -probeAxis(a, b, 'Y', [100, 0, 0])[2] / 100;
-      var sx = probeAxis(a, b, 'X', [0, 100, 0])[2] / 100;
-      var sz = probeAxis(a, b, 'Z', [100, 0, 0])[1] / 100;
-      if (Math.abs(Math.abs(sx) - 1) < 0.02 && Math.abs(Math.abs(sy) - 1) < 0.02 && Math.abs(Math.abs(sz) - 1) < 0.02) {
-        K = { x: -Math.round(sx), y: -Math.round(sy), z: Math.round(sz) };
-      } else {
-        WARN.push('Could not measure rotation directions; used the default.');
-      }
-    } catch (e) {
-      WARN.push('Rotation calibration failed (' + e.toString() + '); used the default directions.');
-    }
-    c.remove();
-  }
-  function uniqueCompName(base) {
-    var name = base, n = 2, taken = true, i;
-    while (taken) {
-      taken = false;
-      for (i = 1; i <= app.project.numItems; i++) {
-        if (app.project.item(i).name === name) { taken = true; break; }
-      }
-      if (taken) { name = base + ' ' + n; n++; }
-    }
-    return name;
-  }
-
-  var STYLE_NAMES = {
-    100: ['Thin', 'Hairline'], 200: ['ExtraLight', 'Extra Light', 'UltraLight'], 300: ['Light'],
-    400: ['Regular', 'Normal', 'Book', 'Roman'], 500: ['Medium'], 600: ['SemiBold', 'Semi Bold', 'DemiBold'],
-    700: ['Bold'], 800: ['ExtraBold', 'Extra Bold', 'UltraBold', 'Heavy'], 900: ['Black', 'Heavy']
-  };
-  var FONT_CACHE = {};
-  /** PostScript name of an installed font (AE 24+ font API), or a best guess on older versions. */
-  function resolveFont(family, weight) {
-    var key = family + '|' + weight;
-    if (FONT_CACHE[key] !== undefined) { return FONT_CACHE[key]; }
-    var styles = STYLE_NAMES[weight] || ['Regular'], i, arr, found = null;
-    var api = app.fonts && app.fonts.getFontsByFamilyNameAndStyleName;
-    if (api) {
-      for (i = 0; i < styles.length && !found; i++) {
-        try { arr = app.fonts.getFontsByFamilyNameAndStyleName(family, styles[i]); if (arr && arr.length) { found = arr[0].postScriptName; } } catch (e) { }
-      }
-      if (!found) { MISSING_FONTS.push(family + ' ' + styles[0]); }
-    }
-    if (!found) { found = family.split(' ').join('') + '-' + styles[0]; }
-    FONT_CACHE[key] = found;
-    return found;
-  }
-
-  function addEffect(layer, matchName, name) {
-    var fx = layer.property('ADBE Effect Parade').addProperty(matchName);
-    if (name) { fx.name = name; }
-    return fx;
-  }
-  function addSlider(layer, name, value) {
-    var fx = addEffect(layer, 'ADBE Slider Control', name);
-    prop(fx, 'ADBE Slider Control-0001').setValue(value);
-    return fx;
-  }
-
-  /** Shape layer with one rectangle or ellipse centred on the layer origin. */
-  function addShapeLayer(comp, name, kind, w, h, radius, fill, stroke, strokeW) {
-    var L = comp.layers.addShape();
-    L.name = name;
-    var grp = L.property('ADBE Root Vectors Group').addProperty('ADBE Vector Group');
-    grp.name = name;
-    var contents = grp.property('ADBE Vectors Group');
-    if (kind === 'ellipse') {
-      var el = contents.addProperty('ADBE Vector Shape - Ellipse');
-      prop(el, 'ADBE Vector Ellipse Size').setValue([w, h]);
-    } else {
-      var rc = contents.addProperty('ADBE Vector Shape - Rect');
-      prop(rc, 'ADBE Vector Rect Size').setValue([w, h]);
-      prop(rc, 'ADBE Vector Rect Roundness').setValue(radius);
-    }
-    if (stroke) {
-      var st = contents.addProperty('ADBE Vector Graphic - Stroke');
-      prop(st, 'ADBE Vector Stroke Color').setValue([stroke[0], stroke[1], stroke[2], 1]);
-      prop(st, 'ADBE Vector Stroke Width').setValue(strokeW);
-    }
-    if (fill) {
-      var fl = contents.addProperty('ADBE Vector Graphic - Fill');
-      prop(fl, 'ADBE Vector Fill Color').setValue([fill[0], fill[1], fill[2], 1]);
-    }
-    return L;
-  }
-
-  function buildController(main) {
-    var L = main.layers.addNull();
-    L.name = CTRL;
-    L.label = 1;
-    L.comment = 'Drives all the text. Timing: keys on "In Progress (%)" (and Out / Roll); edit their ease in the Graph Editor. Every other control matches the studio setting of the same name.';
-    var i, c, fx, p, mn;
-    for (i = 0; i < DATA.ctrl.length; i++) {
-      c = DATA.ctrl[i];
-      mn = c.kind === 'color' ? 'ADBE Color Control' : 'ADBE Slider Control';
-      fx = addEffect(L, mn, c.name);
-      p = prop(fx, mn + '-0001');
-      if (c.keys) { writeKeys(p, c.keys, c.kind === 'color'); }
-      else { p.setValue(c.kind === 'color' ? [c.value[0], c.value[1], c.value[2], 1] : c.value); }
-    }
-    return L;
-  }
-
-  function unitExpr(key, unitRef, extra) {
-    var r = DATA.results[key];
-    var s = r.head + '\n' + DATA.lib + '\n' + r.ret;
-    s = s.split('%MAIN%').join(q(MAIN)).split('%UNIT%').join(unitRef).split('%KX%').join(String(K.x)).split('%KZ%').join(String(K.z));
-    if (extra) { s = s.split('%BASE%').join(extra.base).split('%SHAPE%').join(extra.shape); }
-    return s;
-  }
-
-  function makeText(comp, u) {
-    var L = comp.layers.addText(u.text);
-    L.name = u.name + ' ' + u.label;
-    var src = L.property('ADBE Text Properties').property('ADBE Text Document');
-    var doc = src.value;
-    doc.resetCharStyle();
-    doc.resetParagraphStyle();
-    doc.fontSize = u.size;
-    doc.applyFill = true;
-    doc.applyStroke = false;
-    doc.fillColor = [u.parts[0].c[0], u.parts[0].c[1], u.parts[0].c[2]];
-    doc.tracking = u.tracking;
-    try { doc.font = resolveFont(u.font, u.weight); } catch (e) { }
-    doc.justification = ParagraphJustification.LEFT_JUSTIFY;
-    doc.text = u.text;
-    src.setValue(doc);
-    if (u.parts.length > 1) {
-      try {
-        doc = src.value;
-        var pos = 0, j;
-        for (j = 0; j < u.parts.length; j++) {
-          doc.characterRange(pos, pos + u.parts[j].t.length).fillColor = [u.parts[j].c[0], u.parts[j].c[1], u.parts[j].c[2]];
-          pos += u.parts[j].t.length;
-        }
-        src.setValue(doc);
-      } catch (e2) {
-        WARN.push('Multi-colour text in "' + u.label + '" needs After Effects 2024 or newer; it uses one colour here.');
-      }
-    }
-    return L;
-  }
-
-  /** One unit: Pivot null (position, Z rotation) > Body null (flip, scale) > Box / Shape / Text (opacity, blur, colour). */
-  function buildUnit(comp, u, mattes) {
-    var pv = comp.layers.addNull();
-    pv.name = u.name + ' Pivot';
-    pv.threeDLayer = true;
-    pv.label = 10;
-    resetXf(pv, false);
-    pv.shy = true;
-    addSlider(pv, 'Unit #', u.index);
-    addSlider(pv, 'Order In', u.rankIn);
-    addSlider(pv, 'Order Out', u.rankOut);
-    addSlider(pv, 'Line #', u.line);
-    addSlider(pv, 'Line Pos', u.lp);
-    var pp = prop(xf(pv), 'ADBE Position');
-    pp.setValue([u.cx, u.cy, 0]);
-    setExpr(pp, unitExpr('pivotPos', 'thisLayer'));
-    setExpr(prop(xf(pv), 'ADBE Rotate Z'), unitExpr('pivotRot', 'thisLayer'));
-
-    var body = comp.layers.addNull();
-    body.name = u.name + ' Body';
-    body.threeDLayer = true;
-    body.label = 10;
-    body.parent = pv;
-    resetXf(body, false);
-    body.shy = true;
-    setExpr(prop(xf(body), 'ADBE Rotate X'), unitExpr('flip', 'thisLayer.parent'));
-    setExpr(prop(xf(body), 'ADBE Scale'), unitExpr('scale', 'thisLayer.parent'));
-
-    var UNIT = 'thisLayer.parent.parent';
-    var children = [];
-    function child(L, anchor, pos) {
-      L.threeDLayer = true;
-      L.parent = body;
-      L.label = 10;
-      resetXf(L, true);
-      prop(xf(L), 'ADBE Anchor Point').setValue(anchor);
-      prop(xf(L), 'ADBE Position').setValue(pos);
-      var fx = addEffect(L, DS_BLUR, 'Blur');
-      setExpr(prop(fx, 'ADBE Gaussian Blur 2-0001'), unitExpr('blur', UNIT));
-      children.push(L);
-      return L;
-    }
-    if (u.box) {
-      var bx = addShapeLayer(comp, u.name + ' Box', 'rect', u.w, u.h, u.box.r, u.box.fill, u.box.stroke, u.box.sw);
-      child(bx, [0, 0, 0], [0, 0, 0]);
-      setExpr(prop(xf(bx), 'ADBE Opacity'), unitExpr('boxOpacity', UNIT));
-    }
-    if (u.shape) {
-      var sk = u.shape.kind === 'circle' ? 'ellipse' : 'rect';
-      var sl = addShapeLayer(comp, u.name + ' Shape', sk, u.shape.w, u.shape.h, u.shape.r, u.shape.color, null, 0);
-      child(sl, [0, 0, 0], [u.shape.dx, u.shape.dy, 0]);
-      setExpr(prop(xf(sl), 'ADBE Scale'), unitExpr('shapeScale', UNIT));
-      setExpr(prop(xf(sl), 'ADBE Opacity'), unitExpr('shapeOpacity', UNIT));
-    }
-    var tl = makeText(comp, u);
-    child(tl, [u.ax, u.ay, 0], [0, 0, 0]);
-    setExpr(prop(xf(tl), 'ADBE Opacity'), unitExpr('textOpacity', UNIT));
-    if (DATA.results.textColor) {
-      var base = rgbText(u.parts[0].c);
-      var shp = u.shape ? rgbText(u.shape.color) : base;
-      setExpr(tl.property('ADBE Text Properties').property('ADBE Text Document'), unitExpr('textColor', UNIT, { base: base, shape: shp }));
-    }
-    if (mattes) {
-      var m = mattes[u.line], c;
-      for (c = 0; c < children.length; c++) { children[c].setTrackMatte(m, TrackMatteType.ALPHA); }
-    }
-    return { pivot: pv, text: tl };
-  }
-
-  /** Decor shape: keyed "Progress (%)" (the ease) drives a wipe / pop / fade / slide, plus a steady drift. */
-  function buildDecor(comp, d) {
-    var kind = d.kind === 'circle' || d.kind === 'ring' ? 'ellipse' : 'rect';
-    var outline = d.kind === 'ring' || d.kind === 'outline' || d.kind === 'pill-outline';
-    var radius = d.kind === 'pill' || d.kind === 'pill-outline' ? Math.min(d.w, d.h) / 2 : d.radius;
-    var w = outline ? d.w - d.stroke : d.w, h = outline ? d.h - d.stroke : d.h;
-    var L = addShapeLayer(comp, d.name, kind, w, h, radius, outline ? null : d.color, outline ? d.color : null, d.stroke);
-    L.label = 2;
-    var t = xf(L);
-    prop(t, 'ADBE Anchor Point').setValue([d.ax, d.ay]);
-    prop(t, 'ADBE Position').setValue([d.px, d.py]);
-    prop(t, 'ADBE Rotate Z').setValue(d.rot);
-    var pr = addSlider(L, 'Progress (%)', 0);
-    writeKeys(prop(pr, 'ADBE Slider Control-0001'), d.keys, false);
-    addSlider(L, 'Drift X', d.driftX);
-    addSlider(L, 'Drift Y', d.driftY);
-    addSlider(L, 'Slide Distance', d.dist);
-    var a = d.anim, sx = '100', sy = '100', off = '[0, 0]', op = '1';
-    if (a === 'wipe-l' || a === 'wipe-r') { sx = 'pv * 100'; }
-    else if (a === 'wipe-u' || a === 'wipe-d') { sy = 'pv * 100'; }
-    else if (a === 'pop') { sx = 'pv * 100'; sy = 'pv * 100'; }
-    else if (a === 'fade') { op = 'Math.max(0, Math.min(1, pv))'; }
-    else if (a.substring(0, 5) === 'slide') {
-      var dirs = { 'slide-l': '[-1, 0]', 'slide-r': '[1, 0]', 'slide-u': '[0, -1]', 'slide-d': '[0, 1]' };
-      off = 'mul(' + dirs[a] + ', (1 - pv) * effect("Slide Distance")(1).value)';
-      op = 'Math.max(0, Math.min(1, pv * 3))';
-    }
-    var head = '// ' + a + ' driven by this layer > Progress (%) keys (their ease is the move). Controls: this layer > Progress (%), Drift X, Drift Y, Slide Distance.\nvar pv = effect("Progress (%)")(1).value / 100;\n';
-    setExpr(prop(t, 'ADBE Scale'), head + '[' + sx + ', ' + sy + ']');
-    setExpr(prop(t, 'ADBE Position'), head + 'add(add(value, [effect("Drift X")(1).value * time, effect("Drift Y")(1).value * time]), ' + off + ')');
-    setExpr(prop(t, 'ADBE Opacity'), head + d.opacity + ' * ' + op);
-    return L;
-  }
-
-  function scanErrors(group, report) {
-    var n = 0, i, p;
-    for (i = 1; i <= group.numProperties; i++) {
-      try {
-        p = group.property(i);
-        if (!p) { continue; }
-        if (p.propertyType !== PropertyType.PROPERTY) { n += scanErrors(p, report); }
-        else if (p.canSetExpression && p.expression && p.expressionError) { n++; report(p.expressionError); }
-      } catch (e) { }
-    }
-    return n;
-  }
-  function checkExpressions(comp) {
-    var i, bad = 0, first = '', L;
-    for (i = 1; i <= comp.numLayers; i++) {
-      L = comp.layer(i);
-      bad += scanErrors(L, function (m) { if (!first) { first = L.name + ': ' + m; } });
-    }
-    if (bad) { WARN.push(bad + ' expression(s) report an error, first: ' + first); }
-  }
-
-  /** Compare where AE draws unit corners with where the studio draws them. */
-  function verify(comp) {
-    if (!DATA.checks.length) { return; }
-    var probe = comp.layers.addNull();
-    probe.name = 'TEXT_VERIFY';
-    var pp = prop(xf(probe), 'ADBE Position');
-    var worst = 0, worstAt = '', i, chk, v, d;
-    try {
-      for (i = 0; i < DATA.checks.length; i++) {
-        chk = DATA.checks[i];
-        pp.expression = '// verification probe\nvar p = thisComp.layer("' + q(chk.layer) + '").toComp([' + chk.pt.join(',') + ']);\n[p[0], p[1]]';
-        v = pp.valueAtTime(chk.f / FPS, false);
-        d = Math.sqrt((v[0] - chk.e[0]) * (v[0] - chk.e[0]) + (v[1] - chk.e[1]) * (v[1] - chk.e[1]));
-        if (d > worst) { worst = d; worstAt = chk.layer + ' at frame ' + chk.f; }
-      }
-      if (worst > 2) {
-        WARN.push('Position check: ' + worstAt + ' is ' + Math.round(worst) + ' px away from the studio preview.');
-      } else {
-        LOG.push('Checked ' + DATA.checks.length + ' letter/word corners against the studio: largest difference ' + (Math.round(worst * 100) / 100) + ' px.');
-      }
-    } catch (e) {
-      WARN.push('Could not run the position check (' + e.toString() + ').');
-    }
-    var src = probe.source;
-    probe.remove();
-    try { if (src && src.usedIn && src.usedIn.length === 0) { src.remove(); } } catch (e2) { }
-  }
-
-  function build() {
-    calibrate();
-    MAIN = uniqueCompName(DATA.name);
-    var root = app.project.items.addFolder(MAIN);
-    var main = app.project.items.addComp(MAIN, DATA.W, DATA.H, 1, DATA.dur, FPS);
-    main.parentFolder = root;
-    main.bgColor = DATA.bg;
-    main.comment = 'Built by Carousel Motion Studio (text mode). Select "' + CTRL + '" and open Effect Controls (F3). Unit layers are shy: toggle the Shy switch to see them.';
-    var ref = ctrlRef(), i;
-    if (!DATA.transparent) {
-      var bg = addShapeLayer(main, 'Background', 'rect', DATA.W, DATA.H, 0, DATA.bg, null, 0);
-      prop(xf(bg), 'ADBE Position').setValue([DATA.W / 2, DATA.H / 2]);
-      setExpr(prop(bg.property('ADBE Root Vectors Group').property(1).property('ADBE Vectors Group').property('ADBE Vector Graphic - Fill'), 'ADBE Vector Fill Color'),
-        '// Background colour. Controls: ' + CTRL + ' > Background.\n' + ref + '.effect("Background")(1).value');
-    }
-    for (i = 0; i < DATA.decor.length; i++) { if (!DATA.decor[i].front) { buildDecor(main, DATA.decor[i]); } }
-
-    var mattes = null;
-    if (DATA.mask) {
-      mattes = [];
-      for (i = 0; i < DATA.lines.length; i++) {
-        var ml = addShapeLayer(main, 'MATTE Line ' + (i + 1), 'rect', DATA.W, DATA.lines[i].h, 0, [1, 1, 1], null, 0);
-        prop(xf(ml), 'ADBE Position').setValue([DATA.W / 2, DATA.lines[i].y + DATA.lines[i].h / 2]);
-        ml.enabled = false;
-        ml.label = 3;
-        mattes.push(ml);
-      }
-    }
-    for (i = DATA.units.length - 1; i >= 0; i--) { buildUnit(main, DATA.units[i], mattes); }
-    for (i = 0; i < DATA.decor.length; i++) { if (DATA.decor[i].front) { buildDecor(main, DATA.decor[i]); } }
-
-    var cam = main.layers.addCamera('Camera', [DATA.W / 2, DATA.H / 2]);
-    cam.autoOrient = AutoOrientType.NO_AUTO_ORIENT;
-    var ct = xf(cam);
-    prop(ct, 'ADBE Orientation').setValue([0, 0, 0]);
-    setExpr(prop(ct, 'ADBE Position'), '// Camera distance = perspective. Controls: ' + CTRL + ' > Perspective.\nvar z = ' + ref + '.effect("Perspective")(1).value;\n[thisComp.width / 2, thisComp.height / 2, -z]');
-    var opts = cam.property('ADBE Camera Options Group');
-    setExpr(prop(opts, 'ADBE Camera Zoom'), '// Lens = studio perspective. Controls: ' + CTRL + ' > Perspective.\n' + ref + '.effect("Perspective")(1).value');
-    var ctrl = buildController(main);
-    ctrl.moveToBeginning();
-    main.hideShyLayers = true;
-
-    checkExpressions(main);
-    verify(main);
-    main.openInViewer();
-  }
-
-  if (!app.project) { app.newProject(); }
-  var started = new Date().getTime();
-  app.beginUndoGroup('Build kinetic text');
-  try {
-    build();
-  } catch (err) {
-    WARN.unshift('Build stopped: ' + err.toString() + (err.line ? ' (script line ' + err.line + ')' : ''));
-  }
-  app.endUndoGroup();
-  if (MISSING_FONTS.length) {
-    WARN.unshift('Install these fonts and run the script again for an exact match (free at fonts.google.com): ' + MISSING_FONTS.join(', '));
-  }
-  var secs = Math.round((new Date().getTime() - started) / 100) / 10;
-  var msg = 'Kinetic text built: ' + DATA.units.length + ' units driven by the "' + CTRL + '" null (' + KEYS + ' keys, ' + EXPRS + ' expressions), ' + secs + ' s.';
-  if (LOG.length) { msg += '\n\n' + LOG.join('\n'); }
-  if (WARN.length) { msg = 'WARNINGS (' + WARN.length + '):\n- ' + WARN.join('\n- ') + '\n\n' + msg; }
-  alert(msg, 'Kinetic Text -> After Effects');
-})();
-`;
-
-function generateTextAeJsx(fps, checkCount) {
-  const out = buildTextAeData(fps, checkCount);
-  const json = JSON.stringify(out.data).replace(/[\u2028\u2029]/g, (ch) => (ch === '\u2028' ? '\\u2028' : '\\u2029'));
-  return { jsx: AE_TEXT_JSX_RUNTIME.replace('__TEXT_DATA__', () => json), ...out };
-}
-
-async function downloadTextAeBuild() {
-  showToast('Building After Effects script…');
-  await new Promise(r => setTimeout(r, 30));
-  const fps = Number(state.aeFps) || 30;
-  const { jsx, data } = generateTextAeJsx(fps);
-  const name = `kinetic-text-${state.text.preset || 'custom'}-AE.jsx`;
-  const blob = new Blob([jsx], { type: 'application/javascript;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = name;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  const fonts = data.fonts.filter(f => f.google).map(f => f.family);
-  showToast(`Downloaded ${name}: ${data.units.length} units on one "Text Controller" null. Install ${[...new Set(fonts)].join(', ') || 'the fonts'} first, then File > Scripts > Run Script File.`);
-}
-
-/* =========================================================================
    KEYFRAMES — per-parameter animation with a speed graph on every key
    ========================================================================= */
 
@@ -7233,7 +5416,7 @@ async function downloadTextAeBuild() {
 // loop duration) rebuild the DOM or redefine the timeline itself, so they stay static.
 const KEYFRAMEABLE = [
   'cardWidth', 'cardHeight', 'cardScale', 'cardRadius', 'shadowBlur', 'shadowOpacity',
-  'orbitRx', 'orbitRy', 'orbitCx', 'orbitCy', 'orbitTilt', 'orbitArc', 'depthScale', 'launchAngle', 'camBlur', 'camFocus',
+  'orbitRx', 'orbitRy', 'orbitCx', 'orbitCy', 'orbitTilt', 'orbitArc', 'depthScale', 'depthScaleRotate', 'launchAngle', 'camBlur', 'camFocus',
   'cardTwistX', 'cardTwistY', 'cardTwistZ',
   'radius', 'angleStep', 'gap', 'stepY', 'stepZ', 'cardYaw', 'falloff', 'scatter', 'edgeFade',
   'perspective', 'camTiltX', 'camYawY', 'camZ', 'sceneScale',
@@ -7246,7 +5429,7 @@ const COLOR_PARAMS = new Set(['stageBgColor']);
 const PARAM_LIMITS = {
   shadowOpacity: [0, 1], camBlur: [0, Infinity], camFocus: [0, 1], edgeFade: [0, 1], scatter: [0, 1], falloff: [0, 1], holdRatio: [0, 0.95],
   cardWidth: [1, Infinity], cardHeight: [1, Infinity], cardScale: [0.01, Infinity], cardRadius: [0, Infinity],
-  shadowBlur: [0, Infinity], perspective: [50, Infinity], sceneScale: [0.01, Infinity], staggerGap: [0, Infinity]
+  shadowBlur: [0, Infinity], perspective: [50, Infinity], sceneScale: [0.01, Infinity], staggerGap: [0, Infinity], depthScale: [0, 200]
 };
 
 const EASE_PRESETS = {
@@ -8169,13 +6352,9 @@ window.addEventListener('DOMContentLoaded', () => {
   setupThemeToggle();
   // Refit when the viewport itself resizes (panels toggling, fonts settling), not only on window resize.
   if (window.ResizeObserver) new ResizeObserver(() => updateCanvasSize()).observe(document.getElementById('canvasWrapper'));
-  state.studioMode = 'carousel';
-  state.text = txDeepMerge(TEXT_DEFAULTS, TEXT_PRESETS.composer.T);
-  state.text.preset = 'composer';
   ensureColorCount();
   syncInputsFromState();
   snapshotSliderBase();
-  txSnapshotBase();
   setupEventListeners();
   buildKeyframeUi();
   renderMediaGrid();
