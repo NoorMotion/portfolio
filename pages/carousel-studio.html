@@ -962,6 +962,52 @@
     z-index: 6;
   }
 
+  .kf-menu {
+    position: fixed;
+    z-index: 9999;
+    min-width: 210px;
+    padding: 5px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(0, 0, 0, 0.08);
+    display: none;
+    flex-direction: column;
+    gap: 1px;
+    user-select: none;
+  }
+  .kf-menu.open { display: flex; }
+  .kf-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 6px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .kf-menu-item:hover:not(:disabled) { background: var(--control-hover); }
+  .kf-menu-item.danger:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent); }
+  .kf-menu-item:disabled { opacity: 0.4; cursor: default; }
+  .kf-menu-item kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .kf-menu-sep {
+    height: 1px;
+    margin: 4px 6px;
+    background: var(--panel-border);
+  }
+
   /* Time navigator (AE's bar above the ruler): drag the body to pan, the ends to zoom */
   .kf-ruler-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .kf-nav { height: 12px; flex-shrink: 0; position: relative; border-bottom: 1px solid var(--panel-border); }
@@ -1100,6 +1146,9 @@
           <option value="particle-ring">Particle Ring</option>
           <option value="sphere">Sphere Globe</option>
           <option value="cylinder">3D Cylinder Carousel</option>
+          <option value="openpath">Open Path (Focus Curve)</option>
+          <option value="topdown">Top-Down Wall (Drift)</option>
+          <option value="topdown-focus">Top-Down Wall (Focus Zoom)</option>
         </optgroup>
       </select>
 
@@ -1107,6 +1156,8 @@
 
       <button id="btnViewCode" class="btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>View code</button>
       <button id="btnCopyHtml" class="btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy HTML</button>
+      <button id="btnImportHtml" class="btn" title="Import an exported Carousel Studio HTML file"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Import HTML</button>
+      <input type="file" id="importHtmlInput" accept=".html,.htm,text/html" style="display:none">
 
       <div class="btn-group">
         <button id="btnExportHtml" class="btn btn-primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Export HTML</button>
@@ -1385,6 +1436,8 @@
             <button class="layout-btn" data-layout="cylinder"><svg viewBox="0 0 36 22" fill="currentColor"><rect x="14" y="4" width="8" height="14" rx="1"/><path d="M6 6l6 1v10l-6 1z" opacity=".7"/><path d="M30 6l-6 1v10l6 1z" opacity=".7"/><path d="M1 8l3 .5v7L1 16z" opacity=".4"/><path d="M35 8l-3 .5v7l3 .5z" opacity=".4"/></svg>Cylinder</button>
             <button class="layout-btn" data-layout="ring"><svg viewBox="0 0 36 22" fill="currentColor"><rect x="16" y="0.5" width="3" height="3"/><rect x="23" y="2" width="3" height="3"/><rect x="26.5" y="8" width="3" height="3"/><rect x="23" y="15" width="3" height="3"/><rect x="16" y="18" width="3" height="3"/><rect x="9" y="15" width="3" height="3"/><rect x="6.5" y="8" width="3" height="3"/><rect x="9" y="2" width="3" height="3"/><rect x="17" y="10" width="1.5" height="1.5" opacity=".5"/></svg>Ring</button>
             <button class="layout-btn" data-layout="sphere"><svg viewBox="0 0 36 22" fill="currentColor"><circle cx="18" cy="11" r="9.5" fill="none" stroke="currentColor" stroke-width=".8" opacity=".4"/><rect x="15.5" y="8.5" width="5" height="5"/><rect x="9" y="9" width="3.5" height="4" opacity=".7"/><rect x="23.5" y="9" width="3.5" height="4" opacity=".7"/><rect x="15.5" y="2.5" width="5" height="3" opacity=".7"/><rect x="15.5" y="16.5" width="5" height="3" opacity=".7"/><rect x="10" y="3.5" width="3" height="3" opacity=".45"/><rect x="23" y="15.5" width="3" height="3" opacity=".45"/></svg>Sphere</button>
+            <button class="layout-btn" data-layout="openpath"><svg viewBox="0 0 36 22" fill="none"><path d="M5 21 C 22 18, 28 13, 18 10 S 8 3, 12 0" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" opacity=".45"/><rect x="2" y="17" width="5" height="3.5" rx=".8" fill="currentColor" opacity=".45"/><rect x="15" y="8" width="8" height="5.5" rx="1" fill="currentColor"/><rect x="9" y="1.5" width="5" height="3.5" rx=".8" fill="currentColor" opacity=".45"/></svg>Open Path</button>
+            <button class="layout-btn" data-layout="topdown"><svg viewBox="0 0 36 22" fill="currentColor"><rect x="1" y="2" width="9" height="5" rx="1" opacity=".6"/><rect x="12" y="2" width="9" height="5" rx="1" opacity=".6"/><rect x="23" y="2" width="11" height="5" rx="1" opacity=".6"/><rect x="5" y="8.5" width="9" height="5" rx="1" opacity=".75"/><rect x="16" y="8.5" width="10" height="5" rx="1"/><rect x="28" y="8.5" width="7" height="5" rx="1" opacity=".75"/><rect x="2" y="15" width="10" height="5" rx="1" opacity=".6"/><rect x="14" y="15" width="9" height="5" rx="1" opacity=".6"/><rect x="25" y="15" width="9" height="5" rx="1" opacity=".6"/></svg>Top-Down</button>
           </div>
         </div>
 
@@ -1542,11 +1595,153 @@
             </div>
           </div>
 
-          <div class="form-row" data-layouts="wall coverflow helix stack">
+          <div class="form-row" data-layouts="wall coverflow helix stack openpath">
             <span class="form-label">Edge fade</span>
             <div class="slider-group">
               <input type="range" id="edgeFade" min="0" max="1" step="0.05" value="0.35">
               <input type="number" id="edgeFadeNum" class="num-input" step="0.05" value="0.35">
+            </div>
+          </div>
+
+          <!-- OPEN PATH CONTROLS -->
+          <div class="form-row" data-layouts="openpath">
+            <span class="form-label">Path shape</span>
+            <select id="pathShape" class="preset-select" style="flex: 1.3;">
+              <option value="s-curve" selected>S-Curve</option>
+              <option value="arc">Arc</option>
+              <option value="wave">Wave</option>
+            </select>
+          </div>
+
+          <div class="form-row" data-layouts="openpath">
+            <span class="form-label">Path span (px)</span>
+            <div class="slider-group">
+              <input type="range" id="pathSpan" min="800" max="4200" step="20" value="2400">
+              <input type="number" id="pathSpanNum" class="num-input" step="20" value="2400">
+            </div>
+          </div>
+
+          <div class="form-row" data-layouts="openpath">
+            <span class="form-label">Path curve (px)</span>
+            <div class="slider-group">
+              <input type="range" id="pathCurve" min="-1000" max="1000" step="10" value="480">
+              <input type="number" id="pathCurveNum" class="num-input" step="10" value="480">
+            </div>
+          </div>
+
+          <div class="form-row" data-layouts="openpath">
+            <span class="form-label">Path angle (&deg;)</span>
+            <div class="slider-group">
+              <input type="range" id="pathAngle" min="-180" max="180" step="1" value="-32">
+              <input type="number" id="pathAngleNum" class="num-input" step="1" value="-32">
+            </div>
+          </div>
+
+          <div class="form-row" data-layouts="openpath">
+            <span class="form-label">Focus X (px)</span>
+            <div class="slider-group">
+              <input type="range" id="focusX" min="-960" max="960" step="10" value="0">
+              <input type="number" id="focusXNum" class="num-input" step="10" value="0">
+            </div>
+          </div>
+
+          <div class="form-row" data-layouts="openpath">
+            <span class="form-label">Focus Y (px)</span>
+            <div class="slider-group">
+              <input type="range" id="focusY" min="-540" max="540" step="10" value="0">
+              <input type="number" id="focusYNum" class="num-input" step="10" value="0">
+            </div>
+          </div>
+
+          <div class="form-row" data-layouts="openpath">
+            <span class="form-label">Focus reach (px)</span>
+            <div class="slider-group">
+              <input type="range" id="focusReach" min="80" max="1800" step="10" value="520">
+              <input type="number" id="focusReachNum" class="num-input" step="10" value="520">
+            </div>
+          </div>
+
+          <div class="form-row" data-layouts="openpath">
+            <span class="form-label">Front scale</span>
+            <div class="slider-group">
+              <input type="range" id="frontScale" min="0.2" max="2.5" step="0.05" value="1.25">
+              <input type="number" id="frontScaleNum" class="num-input" step="0.05" value="1.25">
+            </div>
+          </div>
+
+          <div class="form-row" data-layouts="openpath">
+            <span class="form-label">Back scale</span>
+            <div class="slider-group">
+              <input type="range" id="backScale" min="0.1" max="2.0" step="0.05" value="0.55">
+              <input type="number" id="backScaleNum" class="num-input" step="0.05" value="0.55">
+            </div>
+          </div>
+
+          <div class="form-row" data-layouts="openpath">
+            <span class="form-label">Tilt along path</span>
+            <input type="checkbox" id="checkPathFollow">
+          </div>
+
+          <div class="form-row" data-layouts="openpath">
+            <span class="form-label">Biggest on top</span>
+            <input type="checkbox" id="checkFrontOnTop" checked>
+          </div>
+
+          <!-- TOP-DOWN CONTROLS -->
+          <div class="form-row" data-layouts="topdown">
+            <span class="form-label">Wall mode</span>
+            <select id="topdownMode" class="preset-select" style="flex: 1.3;">
+              <option value="drift" selected>Drift (Alternating rows)</option>
+              <option value="focus">Auto-Focus (Card to card)</option>
+              <option value="custom">Custom (Keyframe Zoom &amp; Pan)</option>
+            </select>
+          </div>
+
+          <div class="form-row" data-layouts="topdown">
+            <span class="form-label">Rows</span>
+            <div class="slider-group">
+              <input type="range" id="topdownRows" min="2" max="6" step="1" value="3">
+              <input type="number" id="topdownRowsNum" class="num-input" step="1" value="3">
+            </div>
+          </div>
+
+          <div class="form-row" data-layouts="topdown">
+            <span class="form-label">Tile gap (px)</span>
+            <div class="slider-group">
+              <input type="range" id="topdownGap" min="0" max="120" step="2" value="24">
+              <input type="number" id="topdownGapNum" class="num-input" step="2" value="24">
+            </div>
+          </div>
+
+          <div class="form-row" data-layouts="topdown">
+            <span class="form-label">Row stagger</span>
+            <div class="slider-group">
+              <input type="range" id="topdownStagger" min="0" max="1" step="0.05" value="0.5">
+              <input type="number" id="topdownStaggerNum" class="num-input" step="0.05" value="0.5">
+            </div>
+          </div>
+
+          <div class="form-row" data-layouts="topdown" id="rowTopdownZoom">
+            <span class="form-label">Zoom (&times;)</span>
+            <div class="slider-group">
+              <input type="range" id="topdownZoom" min="0.2" max="4" step="0.05" value="1.0">
+              <input type="number" id="topdownZoomNum" class="num-input" step="0.05" value="1.0">
+            </div>
+          </div>
+
+          <div class="form-row" data-layouts="topdown">
+            <span class="form-label">Pan X (px)</span>
+            <div class="slider-group">
+              <input type="range" id="panX" min="-2000" max="2000" step="10" value="0">
+              <input type="number" id="panXNum" class="num-input" step="10" value="0">
+            </div>
+          </div>
+
+          <div class="form-row" data-layouts="topdown">
+            <span class="form-label">Pan Y (px)</span>
+            <div class="slider-group">
+              <input type="range" id="panY" min="-2000" max="2000" step="10" value="0">
+              <input type="number" id="panYNum" class="num-input" step="10" value="0">
             </div>
           </div>
 
@@ -1862,13 +2057,15 @@ const LAYOUTS = {
   stack:     { name: 'Depth Stack',   kind: 'linear',   preset: 'depth-stack' },
   cylinder:  { name: 'Cylinder',      kind: 'periodic', preset: 'cylinder' },
   ring:      { name: 'Ring',          kind: 'periodic', preset: 'particle-ring' },
-  sphere:    { name: 'Sphere',        kind: 'periodic', preset: 'sphere' }
+  sphere:    { name: 'Sphere',        kind: 'periodic', preset: 'sphere' },
+  openpath:  { name: 'Open Path',     kind: 'linear',   preset: 'openpath' },
+  topdown:   { name: 'Top-Down',      kind: 'periodic', preset: 'topdown' }
 };
 
 // Strip layouts intentionally bleed past the canvas edges, so auto-fit only recentres them.
-const STRIP_LAYOUTS = ['wall', 'coverflow', 'stack'];
+const STRIP_LAYOUTS = ['wall', 'coverflow', 'stack', 'openpath', 'topdown'];
 // Billboard layouts always face the camera, so back-face flipping never applies.
-const BILLBOARD_LAYOUTS = ['orbit', 'ring'];
+const BILLBOARD_LAYOUTS = ['orbit', 'ring', 'openpath', 'topdown'];
 
 // Values every preset starts from, so switching presets never leaves stale 3D settings behind.
 const SCENE_DEFAULTS = {
@@ -1900,7 +2097,27 @@ const SCENE_DEFAULTS = {
   cardTwistZ: 0,
   camBlur: 0,  // camera depth-of-field blur at the far end, in card pixels
   camFocus: 0, // depth that stays sharp: 0 = front cards, 1 = back cards
-  depthScaleRotate: 0 // angle (deg) rotating which side of the orbit scales down
+  depthScaleRotate: 0, // angle (deg) rotating which side of the orbit scales down
+  // Open Path
+  pathShape: 's-curve',
+  pathSpan: 2400,
+  pathCurve: 480,
+  pathAngle: -32,
+  focusX: 0,
+  focusY: 0,
+  focusReach: 520,
+  frontScale: 1.25,
+  backScale: 0.55,
+  pathFollow: false,
+  frontOnTop: true,
+  // Top-Down
+  topdownMode: 'drift',
+  topdownRows: 3,
+  topdownGap: 24,
+  topdownStagger: 0.5,
+  topdownZoom: 1.0,
+  panX: 0,
+  panY: 0
 };
 
 // Precisely calibrated presets that comfortably fit the frame with generous margins
@@ -2005,6 +2222,32 @@ const PRESETS = {
     animMode: 'loop', animDuration: 14, revolutions: 1, staggerGap: 0, bezier: [0.65, 0, 0.35, 1],
     palette: 'sunset', gradientFill: true, stageBgColor: '#0b0b12',
     shadowBlur: 40, shadowOpacity: 0.35, stageWidth: 1920, stageHeight: 1080
+  },
+  'openpath': {
+    layout: 'openpath', cardCount: 12, cardWidth: 380, cardHeight: 230, cardScale: 1, cardRadius: 16,
+    pathShape: 's-curve', pathSpan: 2400, pathCurve: 480, pathAngle: -32,
+    focusX: 0, focusY: 0, focusReach: 520, frontScale: 1.25, backScale: 0.55,
+    pathFollow: false, frontOnTop: true, edgeFade: 0.15,
+    perspective: 1400, camZ: 0, sceneScale: 1, orbitCx: 960, orbitCy: 540,
+    animMode: 'step', animDuration: 14, holdRatio: 0.5, revolutions: 1, staggerGap: 0,
+    bezier: [0.75, 0, 0.25, 1], palette: 'editorial', gradientFill: true, stageBgColor: '#e2e2e2',
+    shadowBlur: 36, shadowOpacity: 0.18, stageWidth: 1920, stageHeight: 1080
+  },
+  'topdown': {
+    layout: 'topdown', cardCount: 15, cardWidth: 440, cardHeight: 280, cardScale: 1, cardRadius: 14,
+    topdownMode: 'drift', topdownRows: 3, topdownGap: 24, topdownStagger: 0.5, topdownZoom: 1.0, panX: 0, panY: 0,
+    perspective: 1400, camZ: 0, sceneScale: 1, orbitCx: 960, orbitCy: 540,
+    animMode: 'loop', animDuration: 14, revolutions: 1, staggerGap: 0,
+    bezier: [0, 0, 1, 1], palette: 'fresh', gradientFill: true, stageBgColor: '#e2e2e2',
+    shadowBlur: 24, shadowOpacity: 0.14, stageWidth: 1920, stageHeight: 1080
+  },
+  'topdown-focus': {
+    layout: 'topdown', cardCount: 15, cardWidth: 440, cardHeight: 280, cardScale: 1, cardRadius: 14,
+    topdownMode: 'focus', topdownRows: 3, topdownGap: 24, topdownStagger: 0.5, topdownZoom: 2.0, panX: 0, panY: 0,
+    perspective: 1400, camZ: 0, sceneScale: 1, orbitCx: 960, orbitCy: 540,
+    animMode: 'step', animDuration: 14, holdRatio: 0.5, revolutions: 1, staggerGap: 0,
+    bezier: [0.75, 0, 0.25, 1], palette: 'editorial', gradientFill: true, stageBgColor: '#e2e2e2',
+    shadowBlur: 28, shadowOpacity: 0.16, stageWidth: 1920, stageHeight: 1080
   }
 };
 
@@ -2015,6 +2258,8 @@ const GEOMETRY_KEYS = [
   'perspective', 'camTiltX', 'camYawY', 'camZ', 'sceneScale', 'camBlur', 'camFocus',
   'animMode', 'animDuration', 'holdRatio', 'revolutions', 'staggerGap', 'bezier', 'reverse',
   'orbitRx', 'orbitRy', 'orbitTilt', 'orbitArc', 'depthScale', 'depthScaleRotate', 'launchAngle',
+  'pathShape', 'pathSpan', 'pathCurve', 'pathAngle', 'focusX', 'focusY', 'focusReach', 'frontScale', 'backScale', 'pathFollow', 'frontOnTop',
+  'topdownMode', 'topdownRows', 'topdownGap', 'topdownStagger', 'topdownZoom', 'panX', 'panY',
   'shadowBlur', 'shadowOpacity'
 ];
 
@@ -2479,8 +2724,127 @@ const LAYOUT_FNS = {
       rotY: lon + state.cardYaw, rotX: Math.asin(yy) / DEG, rotZ: 0, scale: 1,
       opacity: 1, depthNorm: (1 - rr * Math.cos(lon * DEG)) / 2, wrap: 0
     };
+  },
+
+  /** Open path: cards glide along an open cubic Bezier curve and scale up near the focus point. */
+  openpath(i, N, s) {
+    const wrap = Math.floor(s / N);
+    const tNorm = ((s - wrap * N) / N + 1) % 1;
+    const pt = evalOpenPath(tNorm);
+    const dist = Math.hypot(pt.x - state.focusX, pt.y - state.focusY);
+    const k = clamp01(dist / Math.max(10, state.focusReach));
+    const focusW = 0.5 * (1 + Math.cos(Math.PI * k));
+    const scale = state.backScale + (state.frontScale - state.backScale) * focusW;
+    return {
+      x: pt.x, y: pt.y, z: 0,
+      rotY: 0, rotX: 0, rotZ: state.pathFollow ? pt.angle : 0,
+      scale, opacity: edgeFadeMul((tNorm - 0.5) * N, N),
+      depthNorm: 1 - focusW, wrap, focusW
+    };
+  },
+
+  /** Top-down wall: flat multi-row masonry grid where alternating rows scroll 1 left, 1 right, with optional focus or keyframed zoom & pan. */
+  topdown(i, N, s) {
+    const rows = clamp(Math.round(state.topdownRows || 3), 2, 6);
+    const pitchX = state.cardWidth + state.topdownGap;
+    const pitchY = state.cardHeight + state.topdownGap;
+    const off = i - s;
+    const gridPos = (idx) => {
+      const r = idx % rows;
+      const c = Math.floor(idx / rows);
+      const cols = Math.max(1, Math.ceil((N - r) / rows));
+      const Wr = cols * pitchX;
+      const dirRow = r % 2 === 0 ? -1 : 1;
+      const baseX = (c - (cols - 1) / 2) * pitchX + (r % 2) * state.topdownStagger * pitchX;
+      const rawX = baseX + dirRow * (off / N) * Wr;
+      const wrap = Math.round(rawX / Wr);
+      const x = rawX - wrap * Wr;
+      const y = (r - (rows - 1) / 2) * pitchY;
+      return { x, y, r, cols, wrap };
+    };
+    const px = state.panX || 0;
+    const py = state.panY || 0;
+    if (state.topdownMode === 'focus') {
+      const k0 = Math.floor(off);
+      const frac = off - k0;
+      const idx0 = ((k0 % N) + N) % N;
+      const idx1 = (((k0 + 1) % N) + N) % N;
+      const p0 = gridPos(idx0);
+      const p1 = gridPos(idx1);
+      const camX = p0.x + (p1.x - p0.x) * frac + px;
+      const camY = p0.y + (p1.y - p0.y) * frac + py;
+      const zMax = Math.max(0.2, state.topdownZoom || 2);
+      const zMid = Math.max(0.2, zMax * 0.65);
+      const Z = zMax - (zMax - zMid) * Math.sin(Math.PI * frac);
+      const g = gridPos(i);
+      const d = Math.hypot(g.x - camX, g.y - camY);
+      const focusW = 1 / (1 + d / Math.max(1, pitchX));
+      return {
+        x: (g.x - camX) * Z, y: (g.y - camY) * Z, z: 0,
+        rotY: 0, rotX: 0, rotZ: 0, scale: Z,
+        opacity: 1, depthNorm: 1 - focusW, wrap: g.wrap, focusW
+      };
+    }
+    const Z = Math.max(0.1, state.topdownZoom || 1);
+    const g = gridPos(i);
+    const d = Math.hypot(g.x - px, g.y - py);
+    const focusW = state.topdownMode === 'custom' ? 1 / (1 + d / Math.max(1, pitchX)) : 0;
+    return {
+      x: (g.x - px) * Z, y: (g.y - py) * Z, z: 0,
+      rotY: 0, rotX: 0, rotZ: 0, scale: Z,
+      opacity: 1, depthNorm: state.topdownMode === 'custom' ? 1 - focusW : 0, wrap: g.wrap, focusW
+    };
   }
 };
+
+function openPathControlPoints() {
+  const h = (state.pathSpan || 2400) / 2;
+  const A = state.pathCurve || 0;
+  let pts;
+  if (state.pathShape === 'arc') {
+    pts = [[-h, 0], [-h * 0.4, -A], [h * 0.4, -A], [h, 0]];
+  } else if (state.pathShape === 'wave') {
+    pts = [[-h, -A * 0.45], [-h * 0.3, A * 1.15], [h * 0.3, -A * 1.15], [h, A * 0.45]];
+  } else {
+    pts = [[-h, 0], [-h * 0.25, A], [h * 0.25, -A], [h, 0]];
+  }
+  const ca = Math.cos((state.pathAngle || 0) * DEG);
+  const sa = Math.sin((state.pathAngle || 0) * DEG);
+  return pts.map(([x, y]) => [x * ca - y * sa, x * sa + y * ca]);
+}
+
+function evalOpenPath(tNorm) {
+  const [p0, p1, p2, p3] = openPathControlPoints();
+  const bezPt = (u) => {
+    const m = 1 - u;
+    return [
+      m * m * m * p0[0] + 3 * m * m * u * p1[0] + 3 * m * u * u * p2[0] + u * u * u * p3[0],
+      m * m * m * p0[1] + 3 * m * m * u * p1[1] + 3 * m * u * u * p2[1] + u * u * u * p3[1]
+    ];
+  };
+  const STEPS = 64;
+  const cum = [0];
+  let prev = p0;
+  for (let s = 1; s <= STEPS; s++) {
+    const cur = bezPt(s / STEPS);
+    cum.push(cum[cum.length - 1] + Math.hypot(cur[0] - prev[0], cur[1] - prev[1]));
+    prev = cur;
+  }
+  const totalLen = Math.max(1e-6, cum[STEPS]);
+  const target = clamp01(tNorm) * totalLen;
+  let u = clamp01(tNorm);
+  for (let s = 0; s < STEPS; s++) {
+    if (cum[s] <= target && target <= cum[s + 1]) {
+      const frac = (target - cum[s]) / Math.max(1e-6, cum[s + 1] - cum[s]);
+      u = (s + frac) / STEPS;
+      break;
+    }
+  }
+  const pt = bezPt(u);
+  const pt2 = bezPt(Math.min(1, u + 0.005));
+  const pt1 = bezPt(Math.max(0, u - 0.005));
+  return { x: pt[0], y: pt[1], angle: Math.atan2(pt2[1] - pt1[1], pt2[0] - pt1[0]) / DEG };
+}
 
 /** Card twist: every card's extra rotation around its own X, Y and Z axes (applied inside the layout pose). */
 const cardTwist = () => ({ twX: state.cardTwistX || 0, twY: state.cardTwistY || 0, twZ: state.cardTwistZ || 0 });
@@ -2530,7 +2894,13 @@ function getCardPose(i, N, t, scene = prepareFrame(t)) {
   // Fade out cards as they reach the camera plane (avoids giant cards blowing past the lens).
   const nearFade = clamp01((P * 0.85 - c[2]) / (P * 0.2));
   pose.opacity = clamp01(pose.opacity * nearFade);
-  pose.zIndex = Math.round(clamp(2000 + c[2] / 2, 1, 4000));
+  if (state.layout === 'openpath') {
+    pose.zIndex = state.frontOnTop ? Math.round(2000 + (L.focusW || 0) * 1000) : 1000 + i;
+  } else if (state.layout === 'topdown') {
+    pose.zIndex = Math.round(2000 + (L.focusW || 0) * 1000);
+  } else {
+    pose.zIndex = Math.round(clamp(2000 + c[2] / 2, 1, 4000));
+  }
   return pose;
 }
 
@@ -3077,6 +3447,14 @@ function drawOrbitGuide() {
         html += `<circle class="g-dot" cx="${cx + p.x}" cy="${cy + p.y}" r="5" stroke="#fff" stroke-width="1.5" />`;
       }
     } else {
+      if (state.layout === 'openpath') {
+        const [p0, p1, p2, p3] = openPathControlPoints();
+        const fx = cx + state.focusX, fy = cy + state.focusY;
+        html += `<path d="M${cx + p0[0]} ${cy + p0[1]} C ${cx + p1[0]} ${cy + p1[1]}, ${cx + p2[0]} ${cy + p2[1]}, ${cx + p3[0]} ${cy + p3[1]}" class="g-line" stroke-opacity="0.7" stroke-width="2.5" />`;
+        html += `<circle cx="${fx}" cy="${fy}" r="${state.focusReach}" class="g-line" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="6 6" />`;
+        html += `<line class="g-line" x1="${fx - 14}" y1="${fy - 14}" x2="${fx + 14}" y2="${fy + 14}" stroke-width="2.5" /><line class="g-line" x1="${fx + 14}" y1="${fy - 14}" x2="${fx - 14}" y2="${fy + 14}" stroke-width="2.5" />`;
+        html += `<text class="g-text" x="${fx + 18}" y="${fy - 12}" font-size="13">Focus reach</text>`;
+      }
       // Projected outline of every card, so the 3D path is visible even with media on the cards.
       const scene = prepareFrame(state.currentTime);
       const hw = state.cardWidth / 2, hh = state.cardHeight / 2;
@@ -3260,6 +3638,8 @@ const NUMERIC_CONTROLS = [
   'cardTwistX', 'cardTwistY', 'cardTwistZ',
   'animDuration', 'revolutions', 'staggerGap', 'stageWidth', 'stageHeight',
   'radius', 'angleStep', 'gap', 'stepY', 'stepZ', 'cardYaw', 'falloff', 'scatter', 'edgeFade',
+  'pathSpan', 'pathCurve', 'pathAngle', 'focusX', 'focusY', 'focusReach', 'frontScale', 'backScale',
+  'topdownRows', 'topdownGap', 'topdownStagger', 'topdownZoom', 'panX', 'panY',
   'perspective', 'camTiltX', 'camYawY', 'camZ', 'sceneScale', 'holdRatio', 'scrollShift'
 ];
 
@@ -3271,6 +3651,8 @@ function updateLayoutVisibility() {
     el.style.display = show ? '' : 'none';
   });
   document.querySelectorAll('.layout-btn').forEach(b => b.classList.toggle('active', b.dataset.layout === state.layout));
+  const rowTz = document.getElementById('rowTopdownZoom');
+  if (rowTz) rowTz.style.display = state.layout === 'topdown' ? 'flex' : 'none';
 
   const burst = state.animMode === 'burst';
   const step = state.animMode === 'step';
@@ -3294,6 +3676,10 @@ function syncInputsFromState() {
   document.getElementById('checkReverse').checked = !!state.reverse;
   document.getElementById('checkAutoFlip').checked = !!state.autoFlip;
   document.getElementById('checkShowNumbers').checked = !!state.showNumbers;
+  document.getElementById('pathShape').value = state.pathShape || 's-curve';
+  document.getElementById('checkPathFollow').checked = !!state.pathFollow;
+  document.getElementById('checkFrontOnTop').checked = state.frontOnTop !== false;
+  document.getElementById('topdownMode').value = state.topdownMode || 'drift';
   syncBezierInputs();
 
   updateLayoutVisibility();
@@ -3710,6 +4096,20 @@ async function generateStandaloneHtml({ forDisplay = false } = {}) {
     });
   <\/script>` : '';
 
+  const projectPayload = (() => {
+    const snap = {};
+    for (const k in state) {
+      if (k === 'cardMedia' || k === 'isPlaying' || k === 'currentTime' || k === 'viewPan') continue;
+      snap[k] = state[k];
+    }
+    return JSON.stringify({
+      version: 1,
+      state: snap,
+      cardMediaRef,
+      mediaNames: mediaList.map(m => m.name || 'media')
+    }).replace(/<\//g, '<\\/');
+  })();
+
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3800,6 +4200,7 @@ async function generateStandaloneHtml({ forDisplay = false } = {}) {
     <div class="carousel-stage">
 ${cardDom}    </div>
   </div>${mediaScript}
+  <script type="application/json" id="carousel-studio-project">${projectPayload}<\/script>
 </body>
 </html>`;
   prepareFrame(state.currentTime);
@@ -4079,6 +4480,27 @@ function setupEventListeners() {
     renderCards(state.currentTime);
   });
 
+  document.getElementById('pathShape').addEventListener('change', (e) => {
+    state.pathShape = e.target.value;
+    renderCards(state.currentTime);
+  });
+
+  document.getElementById('checkPathFollow').addEventListener('change', (e) => {
+    state.pathFollow = e.target.checked;
+    renderCards(state.currentTime);
+  });
+
+  document.getElementById('checkFrontOnTop').addEventListener('change', (e) => {
+    state.frontOnTop = e.target.checked;
+    renderCards(state.currentTime);
+  });
+
+  document.getElementById('topdownMode').addEventListener('change', (e) => {
+    state.topdownMode = e.target.value;
+    updateLayoutVisibility();
+    renderCards(state.currentTime);
+  });
+
   // Transparent BG checkbox
   document.getElementById('checkTransparentBg').addEventListener('change', (e) => {
     state.transparentBg = e.target.checked;
@@ -4241,6 +4663,84 @@ function setupEventListeners() {
   document.getElementById('btnExportHtml').addEventListener('click', downloadHtml);
   document.getElementById('btnModalDownload').addEventListener('click', downloadHtml);
   document.getElementById('btnExportAe').addEventListener('click', downloadAeBuild);
+
+  const importBtn = document.getElementById('btnImportHtml');
+  const importInput = document.getElementById('importHtmlInput');
+  if (importBtn && importInput) {
+    importBtn.addEventListener('click', () => { importInput.value = ''; importInput.click(); });
+    importInput.addEventListener('change', async () => {
+      const f = importInput.files && importInput.files[0];
+      if (!f) return;
+      try {
+        await importProjectFromHtml(await f.text());
+      } catch (err) {
+        console.error(err);
+        showToast('Could not import that HTML file.');
+      }
+    });
+  }
+}
+
+async function importProjectFromHtml(htmlText) {
+  const m = htmlText.match(/<script[^>]*id=["']carousel-studio-project["'][^>]*>([\s\S]*?)<\/script>/i);
+  if (!m) {
+    showToast('This HTML file does not contain Carousel Studio project data.');
+    return false;
+  }
+  const data = JSON.parse(m[1]);
+  if (!data || !data.state) {
+    showToast('Invalid Carousel Studio project data.');
+    return false;
+  }
+  commitHistory();
+  const next = data.state;
+  Object.assign(state, SCENE_DEFAULTS, next, {
+    bezier: Array.isArray(next.bezier) ? [...next.bezier] : [...state.bezier],
+    customColors: Array.isArray(next.customColors) ? [...next.customColors] : [...state.customColors],
+    anim: next.anim && typeof next.anim === 'object' ? JSON.parse(JSON.stringify(next.anim)) : {}
+  });
+  let maxId = keySeq;
+  Object.values(state.anim).forEach(list => list.forEach(k => { if (k && k.id > maxId) maxId = k.id; }));
+  keySeq = maxId;
+
+  // Restore embedded media if present in CAROUSEL_MEDIA
+  const mediaMatch = htmlText.match(/const\s+CAROUSEL_MEDIA\s*=\s*(\[[\s\S]*?\]);/);
+  if (mediaMatch && Array.isArray(data.cardMediaRef)) {
+    try {
+      const sources = JSON.parse(mediaMatch[1]);
+      const names = Array.isArray(data.mediaNames) ? data.mediaNames : [];
+      const itemsByMediaIdx = [];
+      for (let idx = 0; idx < sources.length; idx++) {
+        const src = sources[idx];
+        if (typeof src !== 'string' || !src.startsWith('data:')) { itemsByMediaIdx.push(null); continue; }
+        const blob = await fetch(src).then(r => r.blob());
+        const file = new File([blob], names[idx] || `media-${idx + 1}`, { type: blob.type || 'image/png' });
+        itemsByMediaIdx.push(makeMediaItem(file));
+      }
+      state.cardMedia.forEach((old, i) => { if (old && old.url) URL.revokeObjectURL(old.url); });
+      state.cardMedia = [];
+      data.cardMediaRef.forEach((mIdx, cardIdx) => {
+        if (mIdx !== null && mIdx !== undefined && itemsByMediaIdx[mIdx]) {
+          state.cardMedia[cardIdx] = itemsByMediaIdx[mIdx];
+        }
+      });
+    } catch (e) { console.warn('Could not restore embedded media:', e); }
+  }
+
+  ensureColorCount();
+  state.currentTime = 0;
+  kfUi.selected.clear();
+  kfUi.primary = null;
+  syncRatioPills();
+  syncInputsFromState();
+  snapshotSliderBase();
+  renderMediaGrid();
+  renderKeyframePanel();
+  updateTimelineUi();
+  renderCards(state.currentTime);
+  commitHistory();
+  showToast(`Imported ${LAYOUTS[state.layout]?.name || state.layout} project from HTML`);
+  return true;
 }
 
 /* =========================================================================
@@ -4391,7 +4891,21 @@ function aeControllerSpec(layout, mode, nest) {
     L('wall', 'coverflow', 'helix', 'stack', 'cylinder', 'sphere') ? { name: 'Card Yaw', id: 'cardYaw' } : null,
     L('coverflow') ? { name: 'Side Falloff', id: 'falloff' } : null,
     L('ring', 'sphere') ? { name: 'Scatter', id: 'scatter' } : null,
-    linear ? { name: 'Edge Fade', id: 'edgeFade' } : null,
+    L('openpath') ? { name: 'Path Span', id: 'pathSpan' } : null,
+    L('openpath') ? { name: 'Path Curve', id: 'pathCurve' } : null,
+    L('openpath') ? { name: 'Path Angle', id: 'pathAngle' } : null,
+    L('openpath') ? { name: 'Focus X', id: 'focusX' } : null,
+    L('openpath') ? { name: 'Focus Y', id: 'focusY' } : null,
+    L('openpath') ? { name: 'Focus Reach', id: 'focusReach' } : null,
+    L('openpath') ? { name: 'Front Scale', id: 'frontScale' } : null,
+    L('openpath') ? { name: 'Back Scale', id: 'backScale' } : null,
+    L('openpath') ? { name: 'Tilt Along Path', id: 'pathFollow', kind: 'check' } : null,
+    L('topdown') ? { name: 'Tile Gap', id: 'topdownGap' } : null,
+    L('topdown') ? { name: 'Row Stagger', id: 'topdownStagger' } : null,
+    L('topdown') ? { name: 'Focus Zoom', id: 'topdownZoom' } : null,
+    L('topdown') ? { name: 'Pan X', id: 'panX' } : null,
+    L('topdown') ? { name: 'Pan Y', id: 'panY' } : null,
+    (linear || L('openpath')) ? { name: 'Edge Fade', id: 'edgeFade' } : null,
     aeTwistUsed() ? { name: 'Twist X', id: 'cardTwistX' } : null,
     aeTwistUsed() ? { name: 'Twist Y', id: 'cardTwistY' } : null,
     aeTwistUsed() ? { name: 'Twist Z', id: 'cardTwistZ' } : null,
@@ -4576,6 +5090,33 @@ function aeExpressionLib(layout, mode) {
       'var yy = 1 - 2 * (i + 0.5) / N, rr = Math.sqrt(Math.max(0, 1 - yy * yy));',
       'var lon = i * 137.50776 + ((i - off) - i) * (360 / N);',
       'var L = { x: R * rr * Math.sin(lon * D2R), y: -R * yy, z: R * rr * Math.cos(lon * D2R), rotY: lon + v("Card Yaw"), rotX: Math.asin(yy) / D2R, scale: 1, opacity: 1, depthNorm: (1 - rr * Math.cos(lon * D2R)) / 2 };'
+    ],
+    openpath: slot.concat([
+      'var s0 = i - off, wrp = Math.floor(s0 / N), tN = ((s0 - wrp * N) / N + 1) % 1;',
+      'var hh = v("Path Span") / 2, AA = v("Path Curve"), pa = v("Path Angle") * D2R, ca = Math.cos(pa), sa = Math.sin(pa);',
+      state.pathShape === 'arc'
+        ? 'var bp = [[-hh, 0], [-hh * 0.4, -AA], [hh * 0.4, -AA], [hh, 0]];'
+        : state.pathShape === 'wave'
+          ? 'var bp = [[-hh, -AA * 0.45], [-hh * 0.3, AA * 1.15], [hh * 0.3, -AA * 1.15], [hh, AA * 0.45]];'
+          : 'var bp = [[-hh, 0], [-hh * 0.25, AA], [hh * 0.25, -AA], [hh, 0]];',
+      'function rp(q) { return [q[0] * ca - q[1] * sa, q[0] * sa + q[1] * ca]; }',
+      'var q0 = rp(bp[0]), q1 = rp(bp[1]), q2 = rp(bp[2]), q3 = rp(bp[3]);',
+      'function bz(u) { var m = 1 - u; return [m*m*m*q0[0] + 3*m*m*u*q1[0] + 3*m*u*u*q2[0] + u*u*u*q3[0], m*m*m*q0[1] + 3*m*m*u*q1[1] + 3*m*u*u*q2[1] + u*u*u*q3[1]]; }',
+      'var cum = [0], prv = q0, stp;',
+      'for (stp = 1; stp <= 48; stp++) { var cr = bz(stp / 48); cum.push(cum[cum.length - 1] + Math.hypot(cr[0] - prv[0], cr[1] - prv[1])); prv = cr; }',
+      'var tgt = tN * Math.max(1e-6, cum[48]), bu = tN;',
+      'for (stp = 0; stp < 48; stp++) { if (cum[stp] <= tgt && tgt <= cum[stp + 1]) { bu = (stp + (tgt - cum[stp]) / Math.max(1e-6, cum[stp + 1] - cum[stp])) / 48; break; } }',
+      'var pt = bz(bu), p2 = bz(Math.min(1, bu + 0.005)), p1 = bz(Math.max(0, bu - 0.005));',
+      'var dst = Math.hypot(pt[0] - v("Focus X"), pt[1] - v("Focus Y")), fw = 0.5 * (1 + Math.cos(Math.PI * clamp01(dst / Math.max(10, v("Focus Reach")))));',
+      'var bs = v("Back Scale"), fs = v("Front Scale"), ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]) / D2R;',
+      'var L = { x: pt[0], y: pt[1], z: ' + (state.frontOnTop ? 'fw * 2' : '0') + ', rotY: 0, rotX: 0, rotZ: v("Tilt Along Path") ? ang : 0, scale: bs + (fs - bs) * fw, opacity: edgeFade((tN - 0.5) * N), depthNorm: 1 - fw };'
+    ]),
+    topdown: [
+      'var rows = ' + clamp(Math.round(state.topdownRows || 3), 2, 6) + ', px = ' + state.cardWidth + ' + v("Tile Gap"), py = ' + state.cardHeight + ' + v("Tile Gap"), stg = v("Row Stagger"), pX = v("Pan X"), pY = v("Pan Y");',
+      'function gp(idx) { var r = idx % rows, c = Math.floor(idx / rows), cols = Math.max(1, Math.ceil((N - r) / rows)), Wr = cols * px, dr = r % 2 === 0 ? -1 : 1, bx = (c - (cols - 1) / 2) * px + (r % 2) * stg * px, rx0 = bx + dr * (off / N) * Wr, wrp = Math.round(rx0 / Wr); return { x: rx0 - wrp * Wr, y: (r - (rows - 1) / 2) * py }; }',
+      state.topdownMode === 'focus'
+        ? 'var k0 = Math.floor(off), fr = off - k0, i0 = ((k0 % N) + N) % N, i1 = (((k0 + 1) % N) + N) % N, p0 = gp(i0), p1 = gp(i1), cx0 = p0.x + (p1.x - p0.x) * fr + pX, cy0 = p0.y + (p1.y - p0.y) * fr + pY, zM = Math.max(0.2, v("Focus Zoom")), Z = zM - (zM - Math.max(0.2, zM * 0.65)) * Math.sin(Math.PI * fr), gg = gp(i), dd = Math.hypot(gg.x - cx0, gg.y - cy0), fw = 1 / (1 + dd / Math.max(1, px)); var L = { x: (gg.x - cx0) * Z, y: (gg.y - cy0) * Z, z: fw * 2, rotY: 0, rotX: 0, rotZ: 0, scale: Z, opacity: 1, depthNorm: 1 - fw };'
+        : 'var Z = Math.max(0.1, v("Focus Zoom")), gg = gp(i), dd = Math.hypot(gg.x - pX, gg.y - pY), fw = ' + (state.topdownMode === 'custom' ? '1 / (1 + dd / Math.max(1, px))' : '0') + '; var L = { x: (gg.x - pX) * Z, y: (gg.y - pY) * Z, z: fw * 2, rotY: 0, rotX: 0, rotZ: 0, scale: Z, opacity: 1, depthNorm: ' + (state.topdownMode === 'custom' ? '1 - fw' : '0') + ' };'
     ]
   };
 
@@ -4621,6 +5162,9 @@ function aeExpressionResults(layout) {
   } else if (!['orbit', 'ring'].includes(layout)) {
     r.cardY = { head: `// Card rotation along the path (plus the readable-media flip). ${ctl}`, ret: '%KY% * (L.rotY + flip * 180)' };
   }
+  if (layout === 'openpath' && state.pathFollow && !aeTwistUsed()) {
+    r.cardZ = { head: `// Card tilt along the open path. ${ctl}`, ret: 'L.rotZ' };
+  }
   if (aeTwistUsed()) {
     // The layout's own turn moves to a parent null so the card layer can twist on all three axes.
     // A 180° flip before Z equals Z mirrored after it, which keeps the readable-media flip exact.
@@ -4629,7 +5173,7 @@ function aeExpressionResults(layout) {
     }
     r.cardX = { head: `// Card twist X. ${ctl}`, ret: '%KX% * v("Twist X")' };
     r.cardY = { head: `// Card twist Y (plus the readable-media flip). ${ctl}`, ret: '%KY% * (v("Twist Y") + flip * 180)' };
-    r.cardZ = { head: `// Card twist Z. ${ctl}`, ret: '(flip ? -1 : 1) * v("Twist Z")' };
+    r.cardZ = { head: `// Card twist Z. ${ctl}`, ret: '(flip ? -1 : 1) * (v("Twist Z")' + (layout === 'openpath' ? ' + (L.rotZ || 0)' : '') + ')' };
   }
   return r;
 }
@@ -5419,6 +5963,8 @@ const KEYFRAMEABLE = [
   'orbitRx', 'orbitRy', 'orbitCx', 'orbitCy', 'orbitTilt', 'orbitArc', 'depthScale', 'depthScaleRotate', 'launchAngle', 'camBlur', 'camFocus',
   'cardTwistX', 'cardTwistY', 'cardTwistZ',
   'radius', 'angleStep', 'gap', 'stepY', 'stepZ', 'cardYaw', 'falloff', 'scatter', 'edgeFade',
+  'pathSpan', 'pathCurve', 'pathAngle', 'focusX', 'focusY', 'focusReach', 'frontScale', 'backScale',
+  'topdownGap', 'topdownStagger', 'topdownZoom', 'panX', 'panY',
   'perspective', 'camTiltX', 'camYawY', 'camZ', 'sceneScale',
   'scrollShift', 'revolutions', 'staggerGap', 'holdRatio',
   'stageBgColor'
@@ -5429,7 +5975,8 @@ const COLOR_PARAMS = new Set(['stageBgColor']);
 const PARAM_LIMITS = {
   shadowOpacity: [0, 1], camBlur: [0, Infinity], camFocus: [0, 1], edgeFade: [0, 1], scatter: [0, 1], falloff: [0, 1], holdRatio: [0, 0.95],
   cardWidth: [1, Infinity], cardHeight: [1, Infinity], cardScale: [0.01, Infinity], cardRadius: [0, Infinity],
-  shadowBlur: [0, Infinity], perspective: [50, Infinity], sceneScale: [0.01, Infinity], staggerGap: [0, Infinity], depthScale: [0, 200]
+  shadowBlur: [0, Infinity], perspective: [50, Infinity], sceneScale: [0.01, Infinity], staggerGap: [0, Infinity], depthScale: [0, 200],
+  pathSpan: [200, Infinity], focusReach: [10, Infinity], frontScale: [0.05, 5], backScale: [0.05, 5], topdownGap: [0, Infinity], topdownZoom: [0.1, 5]
 };
 
 const EASE_PRESETS = {
@@ -5446,7 +5993,7 @@ const EASE_PRESETS = {
 const KEY_EPS = 1 / 120; // keys closer than half a frame (at 60fps) count as the same key
 
 const kfSuspended = new Set(); // params temporarily driven by code (e.g. auto-fit), not by keys
-const kfUi = { meta: {}, buttons: {}, selected: new Set(), primary: null, lastLive: {}, editor: null, drag: null, marquee: null, clip: null, view: { a: 0, b: null } };
+const kfUi = { meta: {}, buttons: {}, selected: new Set(), primary: null, lastLive: {}, editor: null, drag: null, marquee: null, clip: null, easeClip: null, view: { a: 0, b: null } };
 let keySeq = 0;
 
 const isAnimated = (id) => !!(state.anim[id] && state.anim[id].length);
@@ -5509,6 +6056,10 @@ function clearAllKeyframes() {
   kfUi.selected.clear();
   kfUi.primary = null;
   renderKeyframePanel();
+  commitHistory();
+  document.addEventListener('input', (e) => { if (e.target && !e.target.closest('.kf-panel')) scheduleHistory(); }, true);
+  document.addEventListener('change', () => scheduleHistory(), true);
+  document.addEventListener('mouseup', () => scheduleHistory(), true);
 }
 
 /**
@@ -5966,6 +6517,92 @@ function copySelectedKeys() {
   return true;
 }
 
+function cutSelectedKeys() {
+  if (!copySelectedKeys()) return false;
+  const n = kfUi.selected.size;
+  removeKeys(new Set(kfUi.selected));
+  renderKeyframePanel();
+  renderCards(state.currentTime);
+  commitHistory();
+  showToast(`Cut ${n} key${n === 1 ? '' : 's'}`);
+  return true;
+}
+
+const historyState = { undo: [], redo: [], last: null, restoring: false, timer: 0 };
+
+function snapshotProject() {
+  const snap = {};
+  for (const k in state) {
+    if (k === 'cardMedia' || k === 'isPlaying' || k === 'currentTime' || k === 'viewPan') continue;
+    snap[k] = state[k];
+  }
+  return JSON.parse(JSON.stringify(snap));
+}
+
+function commitHistory() {
+  if (historyState.restoring) return;
+  clearTimeout(historyState.timer);
+  const s = JSON.stringify(snapshotProject());
+  if (s === historyState.last) return;
+  if (historyState.last !== null) {
+    historyState.undo.push(historyState.last);
+    if (historyState.undo.length > 80) historyState.undo.shift();
+  }
+  historyState.last = s;
+  historyState.redo.length = 0;
+}
+
+function scheduleHistory() {
+  if (historyState.restoring) return;
+  clearTimeout(historyState.timer);
+  historyState.timer = setTimeout(commitHistory, 220);
+}
+
+function applyHistorySnapshot(json) {
+  historyState.restoring = true;
+  clearTimeout(historyState.timer);
+  try {
+    const snap = JSON.parse(json);
+    Object.assign(state, SCENE_DEFAULTS, snap, {
+      bezier: Array.isArray(snap.bezier) ? [...snap.bezier] : [...state.bezier],
+      customColors: Array.isArray(snap.customColors) ? [...snap.customColors] : [...state.customColors],
+      anim: snap.anim && typeof snap.anim === 'object' ? JSON.parse(JSON.stringify(snap.anim)) : {}
+    });
+    let maxId = keySeq;
+    Object.values(state.anim).forEach(list => list.forEach(k => { if (k && k.id > maxId) maxId = k.id; }));
+    keySeq = maxId;
+    kfUi.selected.clear();
+    kfUi.primary = null;
+    ensureColorCount();
+    syncRatioPills();
+    syncInputsFromState();
+    renderMediaGrid();
+    renderKeyframePanel();
+    updateTimelineUi();
+    renderCards(state.currentTime);
+    historyState.last = json;
+  } finally {
+    historyState.restoring = false;
+  }
+}
+
+function undoProject() {
+  commitHistory();
+  if (!historyState.undo.length) { showToast('Nothing to undo'); return false; }
+  historyState.redo.push(historyState.last);
+  applyHistorySnapshot(historyState.undo.pop());
+  showToast('Undo');
+  return true;
+}
+
+function redoProject() {
+  if (!historyState.redo.length) { showToast('Nothing to redo'); return false; }
+  historyState.undo.push(historyState.last);
+  applyHistorySnapshot(historyState.redo.pop());
+  showToast('Redo');
+  return true;
+}
+
 /** Paste copied keys so the earliest lands on the playhead, keeping their spacing, values and curves. */
 function pasteKeys() {
   if (!kfUi.clip || !kfUi.clip.length) return false;
@@ -5984,6 +6621,38 @@ function pasteKeys() {
   renderCards(state.currentTime);
   showToast(`Pasted ${pasted.size} key${pasted.size === 1 ? '' : 's'} at ${fmt(t0, 2)}s`);
   return true;
+}
+
+function copySelectedEasing() {
+  const k = primarySelectedKey() || selectedKeys()[0];
+  if (!k) return false;
+  kfUi.easeClip = { ease: [...k.ease], hold: !!k.hold };
+  showToast(`Copied easing (${k.hold ? 'Hold' : k.ease.map(v => fmt(v, 2)).join(', ')})`);
+  return true;
+}
+
+function pasteEasingToSelected() {
+  if (!kfUi.easeClip) return false;
+  const keys = selectedKeys();
+  if (!keys.length) return false;
+  keys.forEach(k => {
+    k.ease = [...kfUi.easeClip.ease];
+    k.hold = kfUi.easeClip.hold;
+  });
+  renderKeyframePanel();
+  renderCards(state.currentTime);
+  showToast(`Pasted easing to ${keys.length} key${keys.length === 1 ? '' : 's'}`);
+  return true;
+}
+
+function toggleHoldSelectedKeys() {
+  const keys = selectedKeys();
+  if (!keys.length) return;
+  const nextHold = keys.some(k => !k.hold);
+  keys.forEach(k => { k.hold = nextHold; });
+  renderKeyframePanel();
+  renderCards(state.currentTime);
+  showToast(nextHold ? 'Hold keyframe enabled' : 'Hold keyframe disabled');
 }
 
 function buildKeyframeUi() {
@@ -6095,6 +6764,86 @@ function buildKeyframeUi() {
 
   // Tracks: select / drag keys, box-select on empty space, double-click to add, × to clear
   const rows = document.getElementById('kfRows');
+  const kfMenu = document.createElement('div');
+  kfMenu.id = 'kfContextMenu';
+  kfMenu.className = 'kf-menu';
+  document.body.appendChild(kfMenu);
+  const closeKfMenu = () => { kfMenu.classList.remove('open'); };
+  window.addEventListener('mousedown', (e) => { if (!kfMenu.contains(e.target)) closeKfMenu(); });
+  window.addEventListener('scroll', closeKfMenu, true);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeKfMenu(); });
+
+  function showKfMenu(x, y, items) {
+    kfMenu.innerHTML = '';
+    items.forEach(it => {
+      if (it === 'sep') {
+        const sep = document.createElement('div');
+        sep.className = 'kf-menu-sep';
+        kfMenu.appendChild(sep);
+        return;
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'kf-menu-item' + (it.danger ? ' danger' : '');
+      btn.disabled = !!it.disabled;
+      btn.innerHTML = `<span>${it.label}</span>${it.kbd ? `<kbd>${it.kbd}</kbd>` : ''}`;
+      btn.addEventListener('click', () => { closeKfMenu(); it.action(); });
+      kfMenu.appendChild(btn);
+    });
+    kfMenu.classList.add('open');
+    const r = kfMenu.getBoundingClientRect();
+    kfMenu.style.left = `${Math.min(x, window.innerWidth - r.width - 8)}px`;
+    kfMenu.style.top = `${Math.min(y, window.innerHeight - r.height - 8)}px`;
+  }
+
+  rows.addEventListener('contextmenu', (e) => {
+    const keyEl = e.target.closest('.kf-key');
+    const track = e.target.closest('.kf-track');
+    if (!keyEl && !track) return;
+    e.preventDefault();
+    if (keyEl) {
+      const keyId = Number(keyEl.dataset.key);
+      if (!kfUi.selected.has(keyId)) {
+        kfUi.selected = new Set([keyId]);
+        kfUi.primary = keyId;
+        renderKeyframePanel();
+      }
+      const keys = selectedKeys();
+      const n = keys.length;
+      const plur = n > 1 ? 's' : '';
+      const clickedKey = findKey(keyId);
+      const hasClip = !!(kfUi.clip && kfUi.clip.length);
+      const hasEase = !!kfUi.easeClip;
+      showKfMenu(e.clientX, e.clientY, [
+        { label: `Copy Selected Key${plur}`, kbd: 'Ctrl+C', action: copySelectedKeys },
+        { label: `Cut Selected Key${plur}`, kbd: 'Ctrl+X / X', action: cutSelectedKeys },
+        { label: 'Paste Keys at Playhead', kbd: 'Ctrl+V / V', disabled: !hasClip, action: pasteKeys },
+        { label: `Duplicate to Playhead`, action: () => { if (copySelectedKeys()) pasteKeys(); } },
+        'sep',
+        { label: 'Copy Easing', action: copySelectedEasing },
+        { label: 'Paste Easing', disabled: !hasEase, action: pasteEasingToSelected },
+        { label: 'Easy Ease', kbd: 'F9', action: () => easeSelected('both') },
+        { label: 'Easy Ease In', action: () => easeSelected('in') },
+        { label: 'Easy Ease Out', action: () => easeSelected('out') },
+        { label: 'Linear', action: () => { applyEaseToSelected(EASE_PRESETS.linear, false); showToast('Linear ease applied'); } },
+        { label: keys.some(k => !k.hold) ? 'Hold Keyframe' : 'Unhold Keyframe', action: toggleHoldSelectedKeys },
+        'sep',
+        { label: 'Jump to Keyframe', disabled: !clickedKey, action: () => clickedKey && goToTime(clickedKey.t) },
+        { label: `Delete Selected Key${plur}`, kbd: 'Del', danger: true, action: deleteSelectedKeys }
+      ]);
+      return;
+    }
+    const id = track.dataset.param;
+    const clickT = snapToFrame(timeFromX(e.clientX, track));
+    const hasClip = !!(kfUi.clip && kfUi.clip.length);
+    showKfMenu(e.clientX, e.clientY, [
+      { label: 'Add Keyframe Here', action: () => { prepareFrame(clickT); selectOnly(setKey(id, clickT, state[id]).id); renderKeyframePanel(); renderCards(state.currentTime); } },
+      { label: 'Paste Keys at Playhead', kbd: 'Ctrl+V', disabled: !hasClip, action: pasteKeys },
+      'sep',
+      { label: 'Select All Keys in Row', action: () => { const ids = (state.anim[id] || []).map(k => k.id); kfUi.selected = new Set(ids); kfUi.primary = ids[0] ?? null; renderKeyframePanel(); } }
+    ]);
+  });
+
   rows.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
     const keyEl = e.target.closest('.kf-key');
@@ -6295,6 +7044,12 @@ function buildKeyframeUi() {
     } else if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && kfUi.selected.size) {
       e.preventDefault();
       nudgeSelected((e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 10 : 1));
+    } else if ((e.metaKey || e.ctrlKey) && e.code === 'KeyZ') {
+      e.preventDefault();
+      if (e.shiftKey) redoProject(); else undoProject();
+    } else if ((e.metaKey || e.ctrlKey) && e.code === 'KeyY') {
+      e.preventDefault();
+      redoProject();
     } else if ((e.metaKey || e.ctrlKey) && e.code === 'KeyA' && totalKeyCount()) {
       e.preventDefault();
       kfUi.selected = new Set(Object.values(state.anim).flat().map(k => k.id));
@@ -6302,7 +7057,9 @@ function buildKeyframeUi() {
       renderKeyframePanel();
     } else if ((e.metaKey || e.ctrlKey) && e.code === 'KeyC' && !window.getSelection().toString()) {
       if (copySelectedKeys()) e.preventDefault();
-    } else if ((e.metaKey || e.ctrlKey) && e.code === 'KeyV') {
+    } else if ((((e.metaKey || e.ctrlKey) && e.code === 'KeyX') || (!e.metaKey && !e.ctrlKey && !e.altKey && e.code === 'KeyX')) && !window.getSelection().toString()) {
+      if (cutSelectedKeys()) e.preventDefault();
+    } else if (((e.metaKey || e.ctrlKey) && e.code === 'KeyV') || (!e.metaKey && !e.ctrlKey && !e.altKey && e.code === 'KeyV')) {
       if (pasteKeys()) e.preventDefault();
     } else if (e.key === 'Escape' && kfUi.selected.size) {
       kfUi.selected.clear();
@@ -6323,6 +7080,10 @@ function buildKeyframeUi() {
   });
 
   renderKeyframePanel();
+  commitHistory();
+  document.addEventListener('input', (e) => { if (e.target && !e.target.closest('.kf-panel')) scheduleHistory(); }, true);
+  document.addEventListener('change', () => scheduleHistory(), true);
+  document.addEventListener('mouseup', () => scheduleHistory(), true);
 }
 
 let toastTimer = null;
